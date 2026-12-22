@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Nội thất Minova">
 <meta property="og:title" content="Báo giá nội thất Minova"><meta property="og:description" content="Bấm để xem bảng báo giá chi tiết, hình ảnh minh họa và các phương án.">
-<meta property="og:image" content="og-bep.jpg"><meta property="og:image:width" content="800"><meta property="og:image:height" content="800">
+<meta property="og:image" content="og-minova.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="594">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--navy:#C9500A;--blue:#B84A05;--bg:#F5F2EF;--line:#E9E2DD;--ink:#2A2521;--mute:#5E5954;--warnb:#FFF1DC;--warn:#8A4B00;--rmb:#FCECEC;--rm:#8A2A2A}
@@ -107,7 +107,7 @@ h1,h2,h3,p{margin:0}button{font:inherit;color:inherit}
 .wt thead th{background:#FDE9DB;color:#8F3703;font-size:11px;font-weight:700;letter-spacing:.3px;padding:14px 10px}
 .wt td{padding:16px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 .wt .stt{color:var(--mute)}.wt .nm{font-size:14px;font-weight:600}.wt .sp{color:#4B4541;line-height:1.65;margin-top:4px;font-size:12.5px}
-.ktw{white-space:nowrap}.klw{font-weight:500;white-space:nowrap}.dgw{font-size:15px;font-weight:700;color:var(--blue)}.ttw{font-weight:700;font-size:14px;white-space:nowrap}
+.ktw{white-space:normal}.klw{font-weight:500;white-space:nowrap}.dgw{font-size:15px;font-weight:700;color:var(--blue)}.ttw{font-weight:700;font-size:14px;white-space:nowrap}
 .tw{width:78px;height:58px;border-radius:8px;border:1px solid var(--line);background:#F7F5F3 center/cover no-repeat;position:relative;padding:0;cursor:pointer;display:block}
 .tw span{position:absolute;right:4px;bottom:4px;background:#2A2521;color:#fff;font-size:10.5px;font-weight:600;border-radius:4px;padding:1px 5px}
 .wt .lnk{min-height:30px;padding:4px 0;font-size:12.5px}
@@ -284,7 +284,7 @@ function render(){
  }else{
   app.innerHTML=`<header class="hdw2"><div class="in"><div class="bl">${LOGO_M}<div><b>NỘI THẤT MINOVA</b><small>Thiết kế – thi công nội thất</small></div></div><div class="ct"><a href="tel:${E(S.phone)}" data-a="call"><b>${E(String(S.phone).replace(/(\d{4})(\d{3})(\d+)/,'$1 $2 $3'))}</b></a><span>${E(S.diachi)}</span>${S.email?`<a href="mailto:${E(S.email)}">${E(S.email)}</a>`:''}</div></div></header>${banners()}<div class="wrapw"><section class="headw" data-sec="head">${headInfo()}<div class="kvw"><div><small>Kính gửi</small><b>${E(KG)}</b></div><div><small>Địa chỉ công trình</small><b>${E(q.diachi||'')}</b></div><div><small>Ngày gửi</small><b>${fmtD(v.ngay)} · Bản ${v.no}</b></div></div>${intro?`<p class="intro">${intro}</p>`:''}</section>
   ${G.filter(g=>g.banve).length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:16px">${G.map(drawHTML).join('')}</div>`:''}
-  <div class="tbw"><table class="wt"><colgroup><col style="width:5%"><col style="width:30%"><col style="width:11%"><col style="width:8%"><col style="width:9%"><col style="width:11%"><col style="width:13%"><col style="width:13%"></colgroup>
+  <div class="tbw"><table class="wt"><colgroup><col style="width:5%"><col style="width:${UK==='mm'?26:30}%"><col style="width:${UK==='mm'?16:11}%"><col style="width:8%"><col style="width:9%"><col style="width:11%"><col style="width:13%"><col style="width:${UK==='mm'?12:13}%"></colgroup>
   <thead><tr><th>STT</th><th>HẠNG MỤC VÀ QUY CÁCH KỸ THUẬT</th><th>KÍCH THƯỚC</th><th>ĐƠN VỊ</th><th class="r">KHỐI LƯỢNG</th><th class="r">ĐƠN GIÁ</th><th class="r">THÀNH TIỀN</th><th>HÌNH ẢNH MINH HỌA</th></tr></thead><tbody>
   ${order.map(o=>o.g?grpRow(o.g,T,true)+o.hs.map(rowHTML).join(''):o.hs.map(rowHTML).join('')).join('')}
   ${totalRow(T)}</tbody></table></div>${below()}</div>${footW()}`;
