@@ -1047,6 +1047,31 @@ const HN = (() => {
     }
     return JSON.stringify(out);
   }
+  /* Nạp thêm dự án từ file (kieu: 'them-du-an'): chỉ thêm, không đổi dữ liệu đang có. Dự án đã có (trùng id) thì bỏ qua,
+     lưu xong từng dự án nên đứt mạng giữa chừng cứ nạp lại file là làm tiếp phần còn thiếu */
+  async function themDuAn(d, goi, bao = () => {}) {
+    const gon = t => String(t || '').trim().toLowerCase(), HM = {}, LO = {};
+    (goi.hangmuc || []).forEach(h => {
+      const co = d.mau.hangmuc.find(x => x.id === h.id) || d.mau.hangmuc.find(x => gon(x.ten) === gon(h.ten));
+      if (co) HM[h.id] = co.id; else { d.mau.hangmuc.push({ id: h.id, ten: h.ten }); HM[h.id] = h.id; }
+    });
+    const T = Object.assign({}, d.settings.loaiThem || {});
+    Object.entries(goi.loaiThem || {}).forEach(([k, t]) => { const co = Object.keys(T).find(x => gon(T[x]) === gon(t)); LO[k] = co || k; if (!co) T[k] = t; });
+    d.settings.loaiThem = T;
+    const moi = goi.congtrinh.filter(p => !d.congtrinh.some(x => x.id === p.id)); let n = 0;
+    for (const p0 of moi) {
+      const p = clone(p0), refs = [...new Set(Object.values(p.gd).flatMap(g => g.anh))], M = {}, cho = refs.slice(); let k = 0;
+      const tho = async () => { while (cho.length) { const r = cho.shift(); M[r] = await putImage(await fetch(goi.anhdb[r]).then(x => x.blob())); bao(n, moi.length, p.ten, ++k, refs.length); } };
+      const loi = (await Promise.allSettled([tho(), tho(), tho(), tho()])).find(x => x.status === 'rejected');   // đợi cả 4 luồng dừng hẳn rồi mới báo lỗi
+      if (loi) throw loi.reason;
+      Object.values(p.gd).forEach(g => { g.anh = g.anh.map(r => M[r]); });
+      p.tags = Object.fromEntries(Object.entries(p.tags || {}).map(([r, L]) => [M[r], L.map(i => HM[i] || i)]));
+      p.loais = (p.loais || []).map(i => LO[i] || i); p.loai = p.loais[0] || p.loai;
+      d.congtrinh.push(p);
+      if (await save(d) === false) throw new Error('Không lưu được'); n++;
+    }
+    return { them: n, bo: goi.congtrinh.length - moi.length };
+  }
   async function importJSON(text) {
     if (CLOUD) return cloudImport(text);
     const d = JSON.parse(text);
@@ -1057,5 +1082,5 @@ const HN = (() => {
     delete d.anhdb; await save(d); return d;
   }
 
-  return { sections, fixLoose, tagged, DVT, TIEUDE, token, kinhGui, quotePath, quoteLink, tokenFromPath, findByToken, defPa, lineTotal, versionTotal, adjLines, finalTotal, LOIMO, loadViews, saveViews, trackLocal, track, auth, lichSu, lamMoiBaoGia, datQuyenLuu: f => { duocLuu = f; }, cloud: CLOUD, CTY, LOAI, GD, load, save, reset, putImage, delImage, url, processImage, slug, esc, ytId, uid, exportJSON, importJSON, seed: () => clone(SEED) };
+  return { sections, fixLoose, tagged, DVT, TIEUDE, token, kinhGui, quotePath, quoteLink, tokenFromPath, findByToken, defPa, lineTotal, versionTotal, adjLines, finalTotal, LOIMO, loadViews, saveViews, trackLocal, track, auth, lichSu, lamMoiBaoGia, datQuyenLuu: f => { duocLuu = f; }, cloud: CLOUD, CTY, LOAI, GD, load, save, reset, putImage, delImage, url, processImage, slug, esc, ytId, uid, exportJSON, importJSON, themDuAn, seed: () => clone(SEED) };
 })();

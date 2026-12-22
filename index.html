@@ -791,8 +791,8 @@ function vCaiDat(){
 </section>
  <section class="cds" data-cs="tk">
  ${!isQT()?'':'<div class="card" id="kp"><h2>Khôi phục (30 ngày gần nhất)</h2><div id="kpB" class="muted">Đang tải…</div></div>'}
- <div class="card" ${isQT()?'':'hidden'}><h2>Sao lưu</h2><p class="muted">Tải về 1 file chứa toàn bộ công trình, mẫu mã và ảnh. Dùng để cất giữ hoặc chuyển sang máy khác.</p>
-  <div class="add"><button class="btn gh" id="exp">Tải file sao lưu</button><label>Nạp từ file sao lưu<input type="file" accept="application/json,.json" id="imp"></label></div><div class="prog" id="pg-bk"></div></div>
+ <div class="card" ${isQT()?'':'hidden'}><h2>Sao lưu</h2><p class="muted">Tải về 1 file chứa toàn bộ công trình, mẫu mã và ảnh. Dùng để cất giữ hoặc chuyển sang máy khác. Nút Nạp từ file cũng nhận file thêm dự án: loại này chỉ thêm, không thay dữ liệu.</p>
+  <div class="add"><button class="btn gh" id="exp">Tải file sao lưu</button><label>Nạp từ file<input type="file" accept="application/json,.json" id="imp"></label></div><div class="prog" id="pg-bk"></div></div>
  ${HN.cloud?`<div class="card"><h2>Tài khoản</h2><p class="muted">Đang đăng nhập: <b>${E(MYEMAIL)}</b>. Đổi mật khẩu trong Supabase → Authentication → Users.</p></div>`:`<div class="card"><h2>Mã đăng nhập (bản thử)</h2><div class="vadd"><input id="np" type="password" inputmode="numeric" maxlength="8" placeholder="Mã mới, 4–8 số"><button class="btn gh" id="spin">Đổi mã</button></div><div class="err" id="pe"></div></div>
  <div class="card"><h2>Dữ liệu mẫu</h2><p class="muted">Xóa hết dữ liệu trên máy này và nạp lại 9 công trình mẫu.</p><button class="btn dn" id="rst" style="margin-top:8px">Đặt lại dữ liệu mẫu</button></div>`}
  <button class="btn gh" id="out" style="width:100%">Đăng xuất</button></section></div>`;
@@ -806,7 +806,17 @@ function vCaiDat(){
  $('exp').onclick=async()=>{$('pg-bk').textContent='Đang gói dữ liệu…';try{const t=await HN.exportJSON(D);const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download='sao-luu-minova-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
   $('pg-bk').textContent='Đã tạo file sao lưu. Nếu không thấy file tải về, hãy mở trang quản trị trên web chính thức (bản thử trong Claude chặn tải file).'}catch(e){$('pg-bk').textContent='Không tạo được file sao lưu'}};
- $('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!await ask('Nạp file sao lưu?','Dữ liệu hiện tại trên máy này sẽ được thay bằng dữ liệu trong file.',[{t:'Hủy',cls:'gh',v:0},{t:'Nạp',v:1}]))return;
+ $('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';let goi=null;
+  $('pg-bk').textContent='Đang đọc file…';try{goi=JSON.parse(await f.text())}catch(x){$('pg-bk').textContent='File không đúng định dạng';return}$('pg-bk').textContent='';
+  if(goi.kieu==='them-du-an'){const co=goi.congtrinh.filter(p=>D.congtrinh.some(x=>x.id===p.id)).length,sl=goi.congtrinh.length-co;
+   if(!sl){$('pg-bk').textContent='Các dự án trong file đã có đủ, không cần nạp lại.';return}
+   if(!await ask('Thêm '+sl+' dự án?','Chỉ thêm dự án, ảnh và tag. Dữ liệu đang có giữ nguyên.'+(co?' '+co+' dự án đã có sẽ được bỏ qua.':'')+' Giữ trang này mở tới khi xong.',[{t:'Hủy',cls:'gh',v:0},{t:'Thêm '+sl+' dự án',v:1}]))return;
+   const giu=x=>{x.preventDefault();x.returnValue=''};addEventListener('beforeunload',giu);$('imp').disabled=true;const pb=t=>{if($('pg-bk'))$('pg-bk').textContent=t};
+   try{const r=await HN.themDuAn(D,goi,(i,n,ten,k,m)=>pb(`Dự án ${i+1}/${n}: ${ten} · ảnh ${k}/${m}`));Object.assign(LOAI,D.settings.loaiThem||{});pb('Đã thêm xong '+r.them+' dự án.');toast('Đã thêm '+r.them+' dự án')}
+   catch(x){pb('Bị dừng giữa chừng ('+(x.message||'lỗi mạng')+'). Nạp lại đúng file này để làm tiếp, dự án đã thêm sẽ không bị trùng.')}
+   finally{removeEventListener('beforeunload',giu);if($('imp'))$('imp').disabled=false}return}
+  if(!Array.isArray(goi.congtrinh)||!goi.settings){$('pg-bk').textContent='File không đúng định dạng sao lưu';return}
+  if(!await ask('Nạp file sao lưu?','Dữ liệu hiện tại trên máy này sẽ được thay bằng dữ liệu trong file.',[{t:'Hủy',cls:'gh',v:0},{t:'Nạp',v:1}]))return;
   $('pg-bk').textContent='Đang nạp…';try{D=await HN.importJSON(await f.text());D=await HN.load();$('pg-bk').textContent='Đã nạp xong';toast('Đã nạp dữ liệu')}catch(err){$('pg-bk').textContent='File không đúng định dạng sao lưu'}};
  if($('spin'))$('spin').onclick=()=>{const v=$('np').value;if(!/^\d{4,8}$/.test(v)){$('pe').textContent='Mã gồm 4 đến 8 chữ số';return}try{localStorage.setItem('hn_pin',v)}catch(e){}$('pe').textContent='';$('np').value='';toast('Đã đổi mã')};
  if($('np'))$('np').oninput=()=>$('pe').textContent='';
