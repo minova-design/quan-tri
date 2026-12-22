@@ -952,7 +952,8 @@ const HN = (() => {
   const kinhGui = q => [q.khach.xung, q.khach.ten].filter(Boolean).join(' ');
   const quotePath = (q, v) => (slug(kinhGui(q)) || 'khach').slice(0, 24).replace(/-+$/, '') + '-' + v.no + '-' + v.token;
   function quoteLink(q, v) {
-    const P = (window.HN_CONFIG || {}).publicUrl;
+    const P = (window.HN_CONFIG || {}).publicUrl, L = (window.HN_CONFIG || {}).linkBaoGia;
+    if (L) return L.replace(/\/?$/, '/') + quotePath(q, v);   // link có xem trước tên khách, ảnh (cong-cu/cloudflare-worker.js)
     if (P) return P.replace(/\/?$/, '/') + (/\.github\.io(\/|$)/.test(P) ? 'bao-gia.html?bg=' : 'bg/') + quotePath(q, v);   // GitHub Pages không có link rút gọn /bg/
     let base = location.href.split('#')[0];
     try { if (window.parent !== window) base = parent.location.href.split('#')[0]; } catch (e) {}

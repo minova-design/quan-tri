@@ -1043,6 +1043,9 @@ function bgMenus(){const pairs=[['mmB','mmP'],['vB','vP']];
   $(p).addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>closeAll(),0)})});
  if(!window._mmDoc){window._mmDoc=1;document.addEventListener('click',e=>{if(!e.target.closest('.mmp,#mmB,#vB'))['mmP','vP'].forEach(p=>{const el=$(p);if(el&&!el.hidden){el.hidden=true;const b=$(p==='mmP'?'mmB':'vB');b&&b.setAttribute('aria-expanded','false')}})});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')['mmP','vP'].forEach(p=>{const el=$(p);if(el)el.hidden=true})})}}
+/* Tin nhắn gửi khách: dòng đầu là tên khách, dòng sau là link (GitHub Pages không đổi được tiêu đề xem trước theo từng khách) */
+const tenGui=x=>{const k=HN.kinhGui(x).trim();return 'Báo giá nội thất'+(k?' – '+k:'')};
+const tinGui=(x,v)=>tenGui(x)+'\n'+HN.quoteLink(x,v);
 function bgBindHead(x,v){bgMenus();bindNvBG(x,v);if(!suaBG(x)){['chotv','copyv','lockl'].forEach(i=>{if($(i))$(i).hidden=true});['v-gc','tenmau'].forEach(i=>{if($(i))$(i).disabled=true})}app.querySelectorAll('[data-ft]').forEach(c=>c.onchange=()=>{x[c.dataset.ft]=c.checked;persist();toast(c.checked?'Đã bật, khách sẽ thấy phần này':'Đã tắt phần này',1800)});
  $('back').onclick=()=>{location.hash='bg'};if($('undoB')){$('undoB').onclick=()=>undoDo(-1);$('redoB').onclick=()=>undoDo(1);undoBtns()}
  $('prev').onclick=()=>previewQuote(x,v);
@@ -1195,7 +1198,7 @@ function vBgEdit(x,v){undoInit(x);KTF=v.dvkt==='mm'?0.001:1;const UK=v.dvkt==='m
  <div class="mdel" ${chuBG(x)?'':'hidden'}>${x.ban.length>1?`<button class="lkd" id="delv">🗑 Xóa Bản ${v.no}</button>`:''}<button class="lkd" id="delq">🗑 Xóa ${x.mau?'báo giá mẫu':'báo giá'}</button></div></div>`;
  bgBindHead(x,v);setTimeout(()=>lockUI(v,x),0);
  const rlink=()=>{const q=app.querySelector('.mh .qh');if(q)q.textContent=HN.kinhGui(x)||'Khách mới'};
- if($('share'))$('share').onclick=async()=>{const b=$('share'),ok=await copyText(HN.quoteLink(x,v),'');clearTimeout(b._t);
+ if($('share'))$('share').onclick=async()=>{const b=$('share'),ok=await copyText(tinGui(x,v),'');clearTimeout(b._t);
   if(ok){b.classList.add('ok');b.textContent='✓ Đã sao chép link khách';toast('Dán vào Zalo để gửi khách',2500)}
   b._t=setTimeout(()=>{b.classList.remove('ok');b.textContent='📋 Sao chép link khách'},2500)};
  $('k-ten').oninput=e=>{x.khach.xung='';x.khach.ten=e.target.value;persist();rlink()};
@@ -1329,9 +1332,9 @@ function vBgTable(x,v){undoInit(x);KTF=v.dvkt==='mm'?0.001:1;
  const keepY=fn=>{const y=scrollY;fn();scrollTo(0,y)};
  const redraw=()=>{undoFlush();undoPush();keepY(()=>{vBgTable(x,v);fieldsUX()})};
  const totals=()=>{$('qtot').textContent=money(HN.finalTotal(v));adjUpd(v);app.querySelectorAll('.gr').forEach(r=>{const g=G.find(z=>z.id===r.dataset.g);if(g)r.querySelector('.gs').textContent=money(H.filter(h=>h.nhom===g.id).reduce((s,h)=>s+HN.lineTotal(h),0))})};
- $('share').onclick=async()=>{const url=HN.quoteLink(x,v),t=(v.tieude||'Báo giá')+' – '+HN.kinhGui(x);
-  try{if(navigator.share&&MOBI()){await navigator.share({title:t,url});return}}catch(e){if(e.name==='AbortError')return}
-  copyText(url,'Đã sao chép link. Dán vào Zalo để gửi khách.')};
+ $('share').onclick=async()=>{const url=HN.quoteLink(x,v),t=tenGui(x);
+  try{if(navigator.share&&MOBI()){await navigator.share({title:t,text:t,url});return}}catch(e){if(e.name==='AbortError')return}
+  copyText(tinGui(x,v),'Đã sao chép tên khách và link. Dán vào Zalo để gửi.')};
  $('k-ten').oninput=e=>{x.khach.xung='';x.khach.ten=e.target.value;persist();rlink()};
  $('k-dc').oninput=e=>{x.diachi=e.target.value;persist()};$('k-ct').oninput=e=>{x.congtrinh=e.target.value;persist()};
  $('v-lm').oninput=e=>{v.loimo=e.target.value;persist()};
@@ -1411,8 +1414,8 @@ function vBgTable(x,v){undoInit(x);KTF=v.dvkt==='mm'?0.001:1;
    if(f==='dvt'){}else if(f==='qc')h.qc=i.value.split('\n').map(z=>z.replace(/^\s*[–-]\s*/,'').trim()).filter(Boolean);else h[f]=i.value;
    if(f==='dvt'){return pickUnit(h,i).then(ok=>{if(!ok)return;const ak=autoKl(h);if(!h.kltay&&ak!=null)h.kl=r3(ak);flashSet([h.id]);persist();redraw()})}
    if(f==='nhom'){normH(v);persist();return redraw()}persist()})});
-  q('.nmI').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();q('.qcI').focus()}});
-  const qc=q('.qcI');qc.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const s=qc.selectionStart;qc.setRangeText('\n– ',s,qc.selectionEnd,'end');qc.dispatchEvent(new Event('input'))}});
+  onEnter(q('.nmI'),()=>q('.qcI').focus());
+  const qc=q('.qcI');onEnter(qc,()=>{qc.setRangeText('\n– ',qc.selectionStart,qc.selectionEnd,'end');qc.dispatchEvent(new Event('input'))});
   qc.addEventListener('focus',()=>{if(!qc.value){qc.value='– ';}});qc.addEventListener('blur',()=>{if(qc.value.trim()==='–')qc.value=''});
   qa('[data-n]').forEach(i=>{const f=i.dataset.n;i.addEventListener('input',()=>{const n=parseNum(i.value);
    if(f==='kl'){h.kl=n||0;const ak=autoKl(h);h.kltay=ak!=null&&r3(ak)!==r3(h.kl)}
@@ -1525,8 +1528,18 @@ async function demoViews(x,v){
 
 
 /* ---------- ĐIỀU HƯỚNG ---------- */
+/* Phím Enter trong ô nhiều dòng. Bộ gõ tiếng Việt có thể đang gõ dở chữ cuối (isComposing / mã 229): phải đợi chữ đó gõ xong
+   rồi mới xuống dòng, nếu không chữ cuối bị chèn lặp sang dòng dưới. fn: việc cần làm khi Enter, chạy đúng 1 lần mỗi lần nhấn */
+function onEnter(t,fn){let go=false,cho=null,luc=0;
+ const doi=()=>{if(go){cho=setTimeout(doi,40);return}cho=null;luc=Date.now();fn()};
+ t.addEventListener('compositionstart',()=>go=true);
+ t.addEventListener('compositionend',()=>go=false);
+ t.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.keyCode!==13)return;
+  if(e.isComposing||go||e.keyCode===229){if(!cho)cho=setTimeout(doi,40);return}
+  e.preventDefault();if(cho||(!e.repeat&&Date.now()-luc<60))return;fn()});
+ t.addEventListener('beforeinput',e=>{if(e.inputType==='insertLineBreak'||e.inputType==='insertParagraph')e.preventDefault()})}
 function fieldsUX(){app.querySelectorAll('textarea.ag').forEach(t=>{const fit=()=>{if(!t.offsetParent)return;t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};t._fit=fit;
- if(t.rows===1)t.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
+ if(t.rows===1&&!t.matches('.nmI,.qcI'))onEnter(t,()=>{});
  let c=null;const mx=+t.dataset.max;if(mx){c=document.createElement('div');c.className='cnt';t.after(c)}
  const upd=()=>{fit();if(c){const n=t.value.length;c.textContent=n>mx?`${n} / ${mx} · hơi dài, ngoài danh sách sẽ bị cắt bớt`:`${n} / ${mx}`;c.classList.toggle('over',n>mx)}};
  t.addEventListener('input',upd);upd()})}
