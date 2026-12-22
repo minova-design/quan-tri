@@ -241,7 +241,7 @@ textarea.ag{resize:none;overflow:hidden;min-height:44px}
 .dev{font-size:13.5px;line-height:1.7}.warnt{color:#B4521A;font-weight:700}
 .par .star{order:1}.par input[data-pf=ten]{order:2;flex:1 1 calc(100% - 110px)}.par [data-a=delpa]{order:3;width:44px;min-height:44px}.par .gia{order:4;flex:1 1 38%}.par .gc{order:5;flex:1 1 55%}
 @media(max-width:620px){.rk{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.rk .rn{white-space:normal}.rk .rb{grid-column:1/-1;grid-row:2}.rk .rv{grid-row:1;grid-column:2}}
-.sl{display:grid;gap:6px}.sl button{text-align:left;background:#fff;border:1px solid var(--line);padding:10px 12px;font-size:13.5px;cursor:pointer}.sl button.on{border-color:var(--navy);background:#FAF7F4}.sl small{color:var(--mute)}
+.chip.nbo{background:#FFE3CC;border-color:#EF7D1A;color:#A84300}.chip.nbo.on{background:#EF7D1A;color:#fff}.sl button.nbo{background:#FFF1E4;border-color:#EF7D1A;border-left-width:5px}.sl button.nbo b,.nbt{color:#A84300}.hm2 th button.nbo{background:#FFE3CC;color:#A84300;border-radius:6px}.sl{display:grid;gap:6px}.sl button{text-align:left;background:#fff;border:1px solid var(--line);padding:10px 12px;font-size:13.5px;cursor:pointer}.sl button.on{border-color:var(--navy);background:#FAF7F4}.sl small{color:var(--mute)}
 </style>
 <style>
 .wrap.wide{max-width:calc(min(1240px,max(860px,75vw)) + 64px)}
@@ -449,7 +449,7 @@ div.ghost.ghm{border:0!important;background:transparent!important;padding:0!impo
 <div id="toast"></div>
 
 <script src="config.js?v=774962032"></script>
-<script src="data.js?v=888067323"></script>
+<script src="data.js?v=555071355"></script>
 
 <script>
 {
@@ -973,7 +973,9 @@ async function pickUnit(h,sel){if(sel.value!=='__new'){h.dvt=sel.value;return tr
 const newItem=()=>({id:'h'+HN.uid(),nhom:'',ten:'',qc:[],dai:null,rong:null,cao:null,dvt:'',kl:0,kltay:false,anh:[],pa:[{id:'p'+HN.uid(),ten:'',gia:0,ghichu:'',md:true}]});
 let VIEWS=null;
 async function views(){VIEWS=await HN.loadViews();return VIEWS}
-const sessOf=v=>Object.values((VIEWS||{s:{}}).s).filter(s=>s.token===v.token).sort((a,b)=>a.started_at.localeCompare(b.started_at));
+const moiLuot=v=>Object.values((VIEWS||{s:{}}).s).filter(s=>s.token===v.token).sort((a,b)=>a.started_at.localeCompare(b.started_at));
+const sessOf=v=>moiLuot(v).filter(s=>!s.noibo);
+const nbTen=z=>z.noibo==='may'?'Nhân viên':'Cùng mạng công ty',nbLyDo=z=>z.noibo==='may'?'Thiết bị đã từng vào quản trị':'Có thể là nhân viên, hoặc khách dùng mạng công ty',nbLan=z=>z.noibo?nbTen(z):'Lần '+z.visit_no;
 const evOf=s=>((VIEWS||{e:{}}).e[s.id]||[]);
 
 /* Sao chép nội dung một bản báo giá sang báo giá mới (giữ hạng mục, ảnh, nhóm, tăng giảm) */
@@ -1483,30 +1485,30 @@ function tlHTML(s,v){const S=secList(v),c=id=>(S.find(z=>z.id===id)||{c:'#E3DCD6
  <div class="tlm">${E2.filter(e=>MK.includes(e.type)).map(e=>`<i style="left:${pc(e.t)}" title="${fmtMs(e.t)} ${E(e.label)}"></i>`).join('')}</div><div class="tlx"><span>0:00</span><span>${fmtMs(tot)}</span></div>`}
 
 async function vBgReport(x,v,sel){
- await views();const ss=sessOf(v),S=secList(v);
+ await views();const ss=sessOf(v),al=moiLuot(v),S=secList(v);
  const shortQ=ss.length&&ss.every(s=>s.max_depth>=100&&evOf(s).some(e=>e.type==='total'&&e.t<2000));
  const devs=new Set(ss.map(s=>s.device_code)).size,totMs=ss.reduce((a,s)=>a+(s.active_ms||0),0),last=ss[ss.length-1];
- const si=sel!=null&&ss[sel]?sel:ss.length-1,s=ss[si];
+ const si=sel!=null&&al[sel]?sel:al.length-1,s=al[si];
  const isOpen=z=>!z.ended_at&&Date.now()-new Date(z.last_beat_at).getTime()<60000;
  app.innerHTML=`<div class="wrap page">${bgHead(x,v,'lx')}
- ${!ss.length?`<div class="card"><h2>Chưa có lượt xem</h2><p class="muted">Gửi link Bản ${v.no} cho khách. Khi khách mở, mỗi lần mở hiện ở đây: thời gian xem từng hạng mục, thao tác, thiết bị.</p>
+ ${!al.length?`<div class="card"><h2>Chưa có lượt xem</h2><p class="muted">Gửi link Bản ${v.no} cho khách. Khi khách mở, mỗi lần mở hiện ở đây: thời gian xem từng hạng mục, thao tác, thiết bị.</p>
   ${HN.cloud?'':`<div class="demo" style="margin-top:10px">Bản thử: dữ liệu lưu trên trình duyệt, nên chỉ ghi được lượt mở link trên chính máy này. Khi nối Supabase sẽ ghi được lượt xem trên điện thoại của khách.</div>
   <button class="btn gh" id="demo" style="margin-top:10px">Tạo vài lượt xem mẫu để xem thử báo cáo</button>`}</div>`:`
- <div class="mets"><div><small>Số lần mở</small><b>${ss.length}</b></div><div><small>Tổng thời gian xem</small><b>${fmtLong(totMs)}</b></div><div><small>Số thiết bị khác nhau</small><b>${devs}</b></div><div><small>Mở gần nhất</small><b>${hhmm(last.started_at)} ${dmy(last.started_at)}</b></div></div>
+ <div class="mets"><div><small>Số lần mở</small><b>${ss.length}</b></div><div><small>Tổng thời gian xem</small><b>${fmtLong(totMs)}</b></div><div><small>Số thiết bị khác nhau</small><b>${devs}</b></div><div><small>Mở gần nhất</small><b>${last?hhmm(last.started_at)+' '+dmy(last.started_at):'Khách chưa mở'}</b></div></div>
  ${shortQ?'<div class="demo">Báo giá ngắn, hiện gần hết trên một màn hình: thời gian từng hạng mục không phân biệt được. Dựa vào tổng thời gian, việc xem tổng tiền và các thao tác.</div>':''}
- <div class="card"><h2>Mức quan tâm từng hạng mục (mọi lần mở)</h2><p class="muted">Điểm = mỗi 10 giây xem 1 điểm + mở ảnh 5 + xem quy cách 3 + mở phương án 5 + đổi phương án 6 + bỏ hạng mục 6 + cuộn ngược 5 + sao chép 8.</p>${rankHTML(ss,v)}</div>
+ <div class="card"><h2>Mức quan tâm từng hạng mục (mọi lần mở)</h2><p class="muted">Chỉ tính lượt của khách. Điểm = mỗi 10 giây xem 1 điểm + mở ảnh 5 + xem quy cách 3 + mở phương án 5 + đổi phương án 6 + bỏ hạng mục 6 + cuộn ngược 5 + sao chép 8.</p>${rankHTML(ss,v)}</div>
  <div class="card"><h2>Bản đồ nhiệt</h2><p class="muted">Ô càng đậm, khách dừng càng lâu. Bấm "Lần N" để xem chi tiết lần đó.</p>
-  <div class="hm2"><table><thead><tr><th class="fx">Hạng mục</th>${ss.map((z,i)=>`<th><button data-s="${i}" class="${i===si?'on':''}">Lần ${z.visit_no}<small>${hhmm(z.started_at)} ${dmy(z.started_at)}</small></button></th>`).join('')}</tr></thead><tbody>
-  ${(()=>{const mx=Math.max(1,...ss.flatMap(z=>S.map(c=>(z.section_ms||{})[c.id]||0)));return S.map(c=>`<tr><th class="fx">${E(c.name)}</th>${ss.map(z=>{const t=(z.section_ms||{})[c.id]||0,a=t/mx;return`<td style="background:rgba(184,74,5,${(a*0.85).toFixed(2)});color:${a>0.45?'#fff':'#2A2521'}">${t<500?'–':fmtMs(t)}</td>`}).join('')}</tr>`).join('')})()}</tbody></table></div></div>
- <div class="chips">${ss.map((z,i)=>`<button class="chip ${i===si?'on':''}" data-s="${i}">Lần ${z.visit_no}${isOpen(z)?' (đang mở)':''}</button>`).join('')}</div>
- <div class="card"><h2>Lần ${s.visit_no} · ${hhmm(s.started_at)} ${dmy(s.started_at)}</h2>
-  <h3 class="h3">Tin tóm tắt (giống tin Telegram)</h3><div class="tg"><b>Bot báo giá Minova</b><div>${E(tgSummary(s,v,x)).replace(/\n/g,'<br>')}</div></div>
+  <div class="hm2"><table><thead><tr><th class="fx">Hạng mục</th>${al.map((z,i)=>`<th><button data-s="${i}" class="${i===si?'on':''} ${z.noibo?'nbo':''}">${nbLan(z)}<small>${hhmm(z.started_at)} ${dmy(z.started_at)}</small></button></th>`).join('')}</tr></thead><tbody>
+  ${(()=>{const mx=Math.max(1,...al.flatMap(z=>S.map(c=>(z.section_ms||{})[c.id]||0)));return S.map(c=>`<tr><th class="fx">${E(c.name)}</th>${al.map(z=>{const t=(z.section_ms||{})[c.id]||0,a=t/mx;return`<td style="background:rgba(184,74,5,${(a*0.85).toFixed(2)});color:${a>0.45?'#fff':'#2A2521'}">${t<500?'–':fmtMs(t)}</td>`}).join('')}</tr>`).join('')})()}</tbody></table></div></div>
+ <div class="chips">${al.map((z,i)=>`<button class="chip ${i===si?'on':''} ${z.noibo?'nbo':''}" data-s="${i}">${nbLan(z)}${z.noibo?' '+hhmm(z.started_at):''}${isOpen(z)?' (đang mở)':''}</button>`).join('')}</div>
+ <div class="card"><h2>${nbLan(s)} · ${hhmm(s.started_at)} ${dmy(s.started_at)}</h2>
+  ${s.noibo?`<p class="nbt"><b>${nbLyDo(s)}.</b> Không cộng vào tổng, không báo về điện thoại.</p>`:`<h3 class="h3">Tin tóm tắt (giống tin Telegram)</h3><div class="tg"><b>Bot báo giá Minova</b><div>${E(tgSummary(s,v,x)).replace(/\n/g,'<br>')}</div></div>`}
   <h3 class="h3">Mức quan tâm lần này</h3>${rankHTML([s],v)}
   <h3 class="h3">Dải thời gian</h3><div class="lg">${S.map(c=>`<span><i style="background:${c.c}"></i>${E(c.name)}</span>`).join('')}</div>${tlHTML(s,v)}<p class="muted" style="font-size:12px">Vạch đen phía dưới là các lần bấm, đổi, sao chép. Rê chuột lên để xem.</p>
   <h3 class="h3">Nhật ký thao tác (${evOf(s).length} mục)</h3><div class="log">${evOf(s).map(e=>`<div><span>${fmtMs(e.t)}</span>${E(e.label)}</div>`).join('')}</div>
   <h3 class="h3">Thiết bị</h3><div class="dev"><b>${E(devLine(s.device))}</b><br>Mã máy ${E(s.device_code)} · ${s.view_mode==='web'?'xem dạng bảng (máy tính)':'xem dạng thẻ (điện thoại)'} · màn hình ${E((s.device||{}).man_hinh||'?')}<br>
-   <span class="${s.same_as_prev===false&&!s.seen_before?'warnt':''}">${devVerdict(s)}</span>${(s.device||{}).mau_may_ghi_chu?`<br><span class="muted">${E(s.device.mau_may_ghi_chu)}</span>`:''}</div></div>
- <div class="card"><h2>Các lần mở</h2><div class="sl">${ss.map((z,i)=>`<button data-s="${i}" class="${i===si?'on':''}"><b>Lần ${z.visit_no}</b> · ${hhmm(z.started_at)} ${dmy(z.started_at)} · ${fmtLong(z.active_ms)} · cuộn ${z.max_depth}%<br><small>${E(devLine(z.device))} · ${E(z.device_code)}${z.same_as_prev===false&&!z.seen_before?' · <b class="warnt">thiết bị khác lần trước</b>':''}${!z.ended_at&&!isOpen(z)?' · không nhận được tín hiệu đóng':''}${isOpen(z)?' · đang mở':''}</small></button>`).reverse().join('')}</div>
+   ${s.noibo?'':`<span class="${s.same_as_prev===false&&!s.seen_before?'warnt':''}">${devVerdict(s)}</span>`}${(s.device||{}).mau_may_ghi_chu?`<br><span class="muted">${E(s.device.mau_may_ghi_chu)}</span>`:''}</div></div>
+ <div class="card"><h2>Các lần mở</h2><div class="sl">${al.map((z,i)=>`<button data-s="${i}" class="${i===si?'on':''} ${z.noibo?'nbo':''}"><b>${nbLan(z)}</b> · ${hhmm(z.started_at)} ${dmy(z.started_at)} · ${fmtLong(z.active_ms)} · cuộn ${z.max_depth}%<br><small>${E(devLine(z.device))} · ${E(z.device_code)}${z.noibo?`<br><b class="nbt">${nbLyDo(z)} · không cộng vào tổng</b>`:''}${!z.noibo&&z.same_as_prev===false&&!z.seen_before?' · <b class="warnt">thiết bị khác lần trước</b>':''}${!z.ended_at&&!isOpen(z)?' · không nhận được tín hiệu đóng':''}${isOpen(z)?' · đang mở':''}</small></button>`).reverse().join('')}</div>
   <button class="btn gh sm" id="clr" style="margin-top:10px">Xóa lượt xem của Bản ${v.no}</button></div>`}</div>`;
  bgBindHead(x,v);setTimeout(()=>lockUI(v,x),0);
  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const y=scrollY;vBgReport(x,v,+b.dataset.s).then(()=>scrollTo(0,y))});
@@ -1514,7 +1516,7 @@ async function vBgReport(x,v,sel){
  if($('demo'))$('demo').onclick=async()=>{await demoViews(x,v);vBgReport(x,v)};
  if($('clr'))$('clr').onclick=async()=>{if(!await ask('Xóa lượt xem?',`Mọi lượt xem của Bản ${v.no} sẽ bị xóa.`,[{t:'Hủy',cls:'gh',v:0},{t:'Xóa',cls:'dn',v:1}]))return;
   const V=await views();Object.values(V.s).filter(z=>z.token===v.token).forEach(z=>{delete V.s[z.id];delete V.e[z.id]});await HN.saveViews(V);vBgReport(x,v)};
- clearTimeout(window._rpT);if(ss.some(isOpen))window._rpT=setTimeout(()=>{if(location.hash.startsWith('#bgr-'+x.id))vBgReport(x,v,sel)},8000);
+ clearTimeout(window._rpT);if(al.some(isOpen))window._rpT=setTimeout(()=>{if(location.hash.startsWith('#bgr-'+x.id))vBgReport(x,v,sel)},8000);
 }
 async function demoViews(x,v){
  const V=await views(),H=v.hm,base=HN.versionTotal(v),now=Date.now();

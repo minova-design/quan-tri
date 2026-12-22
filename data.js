@@ -837,15 +837,19 @@ const HN = (() => {
     const h = { 'Content-Type': 'application/json', apikey: CF.supabaseAnonKey };
     if (/^eyJ/.test(CF.supabaseAnonKey)) h.Authorization = 'Bearer ' + CF.supabaseAnonKey;
     let goi; try { goi = JSON.parse(body); } catch (e) { return Promise.resolve(false); }
+    try { if (goi.session && localStorage.getItem('mnv_noibo')) goi.session.noibo = true; } catch (e) {}   // máy này từng đăng nhập quản trị
     return fetch(SBURL + '/rest/v1/rpc/ghi_luot_xem', { method: 'POST', keepalive: body.length < 60000, headers: h, body: JSON.stringify({ goi }) })
       .then(r => r.ok).catch(() => false);
   }
   async function cloudViews() {
-    const c = await sb(), rows = ok(await c.from('luot_xem').select('id,token,phien,sukien,sua')) || [];
-    const V = { s: {}, e: {} }; vLast = new Set(rows.map(r => r.id));
+    const c = await sb(), lay = cot => c.from('luot_xem').select(cot);
+    let kq = await lay('id,token,phien,sukien,sua,noibo'); if (kq.error) kq = await lay('id,token,phien,sukien,sua');   // chưa chạy mang-noi-bo.sql thì vẫn xem được
+    const rows = ok(kq) || [], V = { s: {}, e: {} };
+    vLast = new Set(rows.map(r => r.id));
     rows.filter(r => r.phien).sort((a, b) => String(a.phien.started_at || '').localeCompare(String(b.phien.started_at || ''))).forEach(r => {
-      const s = r.phien, prev = Object.values(V.s).filter(x => x.token === r.token).map(x => x.device_code), lastD = prev[prev.length - 1];
-      V.s[r.id] = Object.assign({ id: r.id, token: r.token, visit_no: prev.length + 1, device_code: s.device_code, started_at: s.started_at,
+      const s = r.phien, nb = r.noibo || '', prev = nb ? [] : Object.values(V.s).filter(x => x.token === r.token && !x.noibo).map(x => x.device_code), lastD = prev[prev.length - 1];
+      V.s[r.id] = Object.assign({ id: r.id, token: r.token, noibo: nb, visit_no: nb ? 0 : prev.length + 1,   // noibo: 'may' | 'mang' = lượt của nhân viên, không đánh số
+        device_code: s.device_code, started_at: s.started_at,
         same_as_prev: lastD ? lastD === s.device_code : null, seen_before: prev.includes(s.device_code) }, sessFields(s, r.sua));
       const E = [], seen = new Set(); (r.sukien || []).forEach(e => { if (e && !seen.has(e.seq)) { seen.add(e.seq); E.push(e); } });
       V.e[r.id] = E.sort((a, b) => a.t - b.t);
@@ -862,11 +866,19 @@ const HN = (() => {
     if (!CLOUD) return null; const c = await sb();
     return ok(await c.from('ban_ghi_cu').select('so,loai,id,stt,data,hanh_dong,ai,luc').order('luc', { ascending: false }).limit(400)) || [];
   }
+  /* Người vào quản trị: nhớ máy này và lưu mạng đang dùng, để lượt mở link khách của người trong công ty được đánh dấu riêng */
+  let mangLuc = 0;
+  function ghiMang() {
+    try { localStorage.setItem('mnv_noibo', '1'); } catch (e) {}
+    if (!mangLuc) document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - mangLuc > 6e4) ghiMang(); });
+    mangLuc = Date.now(); sb().then(c => c.rpc('ghi_mang')).catch(() => {});
+  }
+  const daVao = kq => { if (kq) ghiMang(); return kq; };
   /* Đăng nhập trang quản trị */
   const auth = {
     async session() { if (!CLOUD) return null; const c = await sb(); return ok(await c.auth.getSession()).session; },
-    async signIn(email, password) { const c = await sb(); ok(await c.auth.signInWithPassword({ email, password })); return ok(await c.rpc('nhan_quyen_chu')); },
-    async allowed() { const c = await sb(); return ok(await c.rpc('nhan_quyen_chu')); },
+    async signIn(email, password) { const c = await sb(); ok(await c.auth.signInWithPassword({ email, password })); return daVao(ok(await c.rpc('nhan_quyen_chu'))); },
+    async allowed() { const c = await sb(); return daVao(ok(await c.rpc('nhan_quyen_chu'))); },
     async signOut() { const c = await sb(); await c.auth.signOut(); },
     donAnh, giuAnh,
     async xinQuyen(id) { if (!CLOUD) return; const c = await sb(); ok(await c.rpc('xin_quyen_sua', { bg: id })); },
