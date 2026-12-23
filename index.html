@@ -50,6 +50,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:12px
 <button data-t="cd"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>Cài đặt</button>
 </nav>
 
+<section id="mm" hidden><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l18 18M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.7M19 12.9a10 10 0 0 0-3.2-2.2M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8A15 15 0 0 0 11 5M12 20h.01"/></svg><p style="margin:0"><b id="mmT" role="alert"></b><span id="mmN"></span></p></div></section>
 <main id="app"></main>
 
 <style>
@@ -94,8 +95,11 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:12px
 </style>
 
 <style>
-.sticky{position:sticky;top:56px;z-index:10;background:var(--bg);padding:10px 0;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);margin-bottom:12px}
-@media(min-width:900px){.sticky{top:104px}}
+#mm{position:sticky;top:56px;z-index:15;background:#FBE4E1;color:#7A1B12;border-bottom:1px solid #E9B4AE;padding:10px 16px;font-size:14px;line-height:1.45}#mm[hidden]{display:none}#mm div{max-width:760px;margin:0 auto;display:flex;gap:10px;align-items:flex-start}#mm svg{width:20px;height:20px;flex:none;margin-top:1px}#mm b{display:block}
+@media(min-width:900px){#mm{top:104px}}
+.st.mat{color:#B42318!important}.mh .mt small:has(.st.mat){font-size:0}.mh .st.mat{font-size:12px;font-weight:600}
+.sticky{position:sticky;top:calc(56px + var(--mmh,0px));z-index:10;background:var(--bg);padding:10px 0;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);margin-bottom:12px}
+@media(min-width:900px){.sticky{top:calc(104px + var(--mmh,0px))}}
 .sticky .st{flex:1;font-size:13px;color:var(--mute)}
 .sticky .st.ok{color:var(--ok)}
 .lnk{display:flex;gap:6px;align-items:center;margin-top:8px}
@@ -445,7 +449,7 @@ div.ghost.ghm{border:0!important;background:transparent!important;padding:0!impo
 <div id="toast"></div>
 
 <script src="config.js?v=774962032"></script>
-<script src="data.js?v=115280753"></script>
+<script src="data.js?v=1133539508"></script>
 
 <script>
 {
@@ -467,8 +471,18 @@ const fmt=s=>{if(!s)return'';const d=new Date(s+'T00:00');return d.getDate()+'/'
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const im=r=>{const u=HN.url(r);return u?`<img src="${E(u)}" alt="" loading="lazy">`:''};
 const thumbOf=p=>p.anhbia||K.map(k=>(p.gd?.[k]?.anh||[])[0]).filter(Boolean).pop()||'';
-function setStatus(txt,ok){const s=$('svst');if(s){s.textContent=txt;s.classList.toggle('ok',!!ok)}}
-let saveN=0,saveCho=false;const dangSua=()=>saveCho;
+function setStatus(txt,ok){const s=$('svst');if(MM.on){txt='Mất mạng';ok=false}if(s){s.textContent=txt;s.classList.toggle('ok',!!ok);s.classList.toggle('mat',MM.on)}}
+/* Mất mạng: báo đã lưu được đến lúc nào; có mạng lại thì tự lưu phần đang có trên màn hình rồi ẩn */
+const MM={on:false,t:0,ban:false,hen:0};
+function mmDem(){const s=Math.max(0,Math.round((Date.now()-MM.t)/1000)),p=Math.floor(s/60),g=Math.floor(p/60),z=n=>String(n).padStart(2,'0'),d=new Date(MM.t);
+ $('mmN').textContent=`Chỉ lưu được nội dung đã sửa đến ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())} (cách đây ${s<60?s+' giây':p<60?p+' phút':g+' giờ '+p%60+' phút'}). Phần sửa sau đó chưa được lưu.`;
+ setStatus();document.documentElement.style.setProperty('--mmh',$('mm').offsetHeight+'px')}
+function mmHien(){if(!D||MM.on)return;MM.on=true;$('mm').hidden=false;$('mmT').textContent='Máy đang mất mạng.';mmDem();let n=0;MM.hen=setInterval(()=>{mmDem();if(++n%5===0)mmThu()},1000)}
+function mmAn(luu){if(!MM.on)return;MM.on=false;clearInterval(MM.hen);$('mm').hidden=true;$('mmT').textContent='';document.documentElement.style.removeProperty('--mmh');setStatus(luu?'Đã lưu ✓':'Chưa lưu được',luu)}
+async function mmThu(){if(!MM.on||MM.ban||!navigator.onLine)return;MM.ban=true;const my=saveN;try{if(await HN.save(D)&&my===saveN)saveCho=false}finally{MM.ban=false}}
+addEventListener('hn-luu',e=>{const r=e.detail;if(r.ok){MM.t=Math.max(MM.t,r.t);if(navigator.onLine)mmAn(true)}else if(r.mang)mmHien();else if(navigator.onLine)mmAn(false)});   // hỏng vì lý do khác (hết quyền, lỗi máy chủ) thì không ghi là mất mạng
+addEventListener('offline',mmHien);addEventListener('online',mmThu);addEventListener('hashchange',()=>{if(MM.on)setTimeout(mmDem,0)});
+let saveN=0,saveCho=false;const dangSua=()=>saveCho||MM.on;
 function persist(){const my=++saveN;saveCho=true;if(window._bgCur&&/^#bg-/.test(location.hash))undoSched();setStatus('Đang lưu…',false);clearTimeout(saveT);saveT=setTimeout(async()=>{const C=window._bgCur,I=document.querySelector('.iss');if(C&&I&&document.body.contains(C.el)){I.outerHTML=bgIssuesHTML(C.x,C.v);bindIssues(C.onItem)}const ok=await HN.save(D);if(ok&&my===saveN)saveCho=false;
  const t=new Date();setStatus(ok?'Đã lưu ✓':'Chưa lưu được',ok);const st=$('svst');if(st)st.title=ok?`Lưu lúc ${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')}`:'Trình duyệt không cho lưu'},400)}
 function webLink(id){const P=(window.HN_CONFIG||{}).publicUrl;if(P)return P.replace(/\/?$/,'/')+(id?'#'+id:'');const base=(inFrame?parent.location.href:location.href.replace(/admin\.html.*$/,'index.html')).split('#')[0];return base+(id?'#'+id:'')}
@@ -1634,7 +1648,7 @@ function route(){
  if(h==='mau')return vMau();if(h==='hang-muc')return vHangMuc();if(h==='cai-dat'){vCaiDat();return fieldsUX()}
  bgXem='';vBgList();if(HN.cloud)HN.lamMoiBaoGia(D,'',dangSua).then(d=>{if(d&&view==='bg'&&!/^#bgr?-/.test(location.hash))vBgList()});
 }
-async function start(){if(HN.cloud)MYEMAIL=await HN.auth.email();D=await HN.load();Object.assign(LOAI,D.settings.loaiThem||{});if(!(window.HN_CONFIG||{}).publicUrl&&D.settings.webkhach)window.HN_CONFIG.publicUrl=D.settings.webkhach;
+async function start(){if(HN.cloud)MYEMAIL=await HN.auth.email();D=await HN.load();MM.t=Date.now();if(!navigator.onLine)mmHien();Object.assign(LOAI,D.settings.loaiThem||{});if(!(window.HN_CONFIG||{}).publicUrl&&D.settings.webkhach)window.HN_CONFIG.publicUrl=D.settings.webkhach;
  if(HN.cloud&&!ME()){const qt=location.origin+location.pathname;if(D.settings.ntfy_click!==qt){D.settings.ntfy_click=qt;HN.save(D)}HN.auth.donAnh()}$('tabs').hidden=false;
  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{const t=TABH[b.dataset.t];if(location.hash==='#'+t||(t==='bg'&&!location.hash))route();else location.hash=t});
  $('asSel').onchange=e=>{try{sessionStorage.setItem('hn_as',e.target.value)}catch(err){}toast(e.target.value?'Đang xem với quyền của '+tenNV(e.target.value):'Đang dùng quyền quản trị viên');route()};

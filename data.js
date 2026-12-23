@@ -755,15 +755,18 @@ const HN = (() => {
     if (!opt.token && !opt.khach) last = new Map(rows.map(r => [rk(r.loai, r.id), JSON.stringify({ loai: r.loai, id: r.id, stt: r.stt, data: r.data })]));
     return d;
   }
+  /* Mạng chập chờn: yêu cầu treo quá 20 giây thì coi như lỗi mạng, để lần lưu sau không bị kẹt */
+  const han = q => window.AbortSignal && AbortSignal.timeout ? q.abortSignal(AbortSignal.timeout(20000)) : q;
+  const loiMang = e => !navigator.onLine || /failed to fetch|load failed|networkerror|network request failed|AbortError|TimeoutError|signal timed out|thư viện Supabase/i.test(String((e && (e.name + ' ' + e.message)) || e));
   async function cloudSave(d) {
     const c = await sb(), R = rowsOf(d), up = [], del = [];
     for (const [k, r] of R) if (last.get(k) !== JSON.stringify(r) && duocLuu(r.loai, r.data)) up.push(r);
     for (const k of last.keys()) if (!R.has(k) && duocLuu(k.split('|')[0], JSON.parse(last.get(k)).data, true)) del.push(k);
-    if (up.length) ok(await c.from('ban_ghi').upsert(up.map(r => Object.assign({}, r, { sua: new Date().toISOString() }))));
-    for (const k of del) { const [l, i] = k.split('|'); ok(await c.from('ban_ghi').delete().eq('loai', l).eq('id', i)); }
+    if (up.length) ok(await han(c.from('ban_ghi').upsert(up.map(r => Object.assign({}, r, { sua: new Date().toISOString() })))));
+    for (const k of del) { const [l, i] = k.split('|'); ok(await han(c.from('ban_ghi').delete().eq('loai', l).eq('id', i))); }
     up.forEach(r => last.set(rk(r.loai, r.id), JSON.stringify(r))); del.forEach(k => last.delete(k));
     if (up.some(r => r.loai === 'noibo'))
-      ok(await c.rpc('dong_bo_nhan_vien', { ds: (d.settings.nhanvien || []).map(n => String(n.email || '').trim().toLowerCase()).filter(Boolean) }));
+      ok(await han(c.rpc('dong_bo_nhan_vien', { ds: (d.settings.nhanvien || []).map(n => String(n.email || '').trim().toLowerCase()).filter(Boolean) })));
     return true;
   }
   /* Lấy báo giá mới nhất từ máy chủ (người khác vừa sửa, vừa cho phép, vừa xin quyền). Đang sửa dở, chưa lưu xong thì không lấy */
@@ -789,10 +792,17 @@ const HN = (() => {
     } catch (e) { console.error(e); return false; }
   }
   let saveQ = Promise.resolve(true);
+  /* Báo kết quả mỗi lần lưu cho trang quản trị: t = lúc bấm lưu, mang = true nếu hỏng do mạng */
+  const baoLuu = (ok, t, mang) => { try { dispatchEvent(new CustomEvent('hn-luu', { detail: { ok, t, mang } })); } catch (e) {} return ok; };
   function save(d) {
-    if (!CLOUD) return localSave(d);
+    const t = Date.now();
+    if (!CLOUD) {                                // bản thử: tắt mạng thì giả như web thật để xem được thông báo mất mạng
+      if (!navigator.onLine) return Promise.resolve(baoLuu(false, t, true));
+      return localSave(d).then(k => baoLuu(k, t, false));
+    }
     const snap = clone(d);
-    saveQ = saveQ.catch(() => {}).then(() => cloudSave(snap)).catch(e => { console.error('Lưu Supabase lỗi', e); return false; });
+    saveQ = saveQ.catch(() => {}).then(() => cloudSave(snap)).then(() => baoLuu(true, t, false))
+      .catch(e => { console.error('Lưu Supabase lỗi', e); return baoLuu(false, t, loiMang(e)); });
     return saveQ;
   }
   function showErr(msg) {
