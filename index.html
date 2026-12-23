@@ -449,7 +449,7 @@ div.ghost.ghm{border:0!important;background:transparent!important;padding:0!impo
 <div id="toast"></div>
 
 <script src="config.js?v=774962032"></script>
-<script src="data.js?v=555071355"></script>
+<script src="data.js?v=886679860"></script>
 
 <script>
 {
@@ -845,7 +845,7 @@ function undoPush(){const C=window._bgCur;if(!C||C.x.id!==UNDO.q)return;const z=
 function undoFlush(){if(UNDO.t){clearTimeout(UNDO.t);UNDO.t=null;undoPush()}}
 function undoSched(){if(UNDO.mute)return;clearTimeout(UNDO.t);UNDO.t=setTimeout(()=>{UNDO.t=null;undoPush()},700);undoBtns(true)}
 function undoBtns(pending){const u=$('undoB'),r=$('redoB');if(u)u.disabled=!(pending||UNDO.st.length>1);if(r)r.disabled=!UNDO.rd.length}
-const shortL=u=>'…/bg/'+String(u).split(/[?&]bg=|[#\/](?:bao-gia|bg)[-\/]/).pop();
+const shortL=u=>/[?]nb=/.test(u)?'…/quan-tri/…nb='+String(u).split('nb=').pop():'…/bg/'+String(u).split(/[?&]bg=|[#\/](?:bao-gia|bg)[-\/]/).pop();
 /* ---------- Xuất PDF A4 (chỉ trang quản trị) ---------- */
 function docSo(n){n=Math.round(Math.abs(n));if(!n)return'Không đồng';const cs=['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín'],U=['','nghìn','triệu','tỷ','nghìn tỷ','triệu tỷ'];
  const ba=(x,full)=>{const tr=Math.floor(x/100),ch=Math.floor(x%100/10),dv=x%10,r=[];
@@ -1066,7 +1066,7 @@ function bgBindHead(x,v){bgMenus();bindNvBG(x,v);if(!suaBG(x)){['chotv','copyv',
  if($('lockl'))$('lockl').onclick=async()=>{
   if(!v.khoa){if(!await ask('Khóa link Bản '+v.no+'?','Khách mở link này sẽ chỉ thấy "Báo giá này đã ngừng chia sẻ" kèm số điện thoại. Anh vẫn xem được bằng Xem thử hoặc link nội bộ. Mở lại lúc nào cũng được.',[{t:'Hủy',cls:'gh',v:0},{t:'Khóa link',cls:'dn',v:1}]))return;v.khoa=today()}else delete v.khoa;
   persist();const y=scrollY;route();scrollTo(0,y);toast(v.khoa?'Đã khóa link Bản '+v.no:'Đã mở lại link Bản '+v.no)};
- if($('share2'))$('share2').onclick=async()=>{const u=HN.quoteLink(x,v)+'--nb';copyText(u,'Đã sao chép link nội bộ. Mở link này không tính lượt xem.')};
+ if($('share2'))$('share2').onclick=async()=>{copyText(HN.nbLink(x,v),'Đã sao chép link nội bộ. Người mở phải đăng nhập quản trị, không tính lượt xem.')};
  app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{location.hash=(location.hash.startsWith('#bgr')?'bgr-':'bg-')+x.id+'-'+b.dataset.v;});
  app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{location.hash=(b.dataset.tab==='lx'?'bgr-':'bg-')+x.id+'-'+v.id});
  $('v-gc').oninput=e=>{v.ghichu=e.target.value;persist()};
@@ -1321,7 +1321,7 @@ function vBgTable(x,v){undoInit(x);KTF=v.dvkt==='mm'?0.001:1;
  const td=HN.TIEUDE.includes(v.tieude);
  app.innerHTML=`<div class="wrap page wide">${bgHead(x,v,'nd')}
  <div class="lnkc lnk2"><div class="lki"><span>Link khách · Bản ${v.no}${v.khoa?' <b class="lkt">Đã khóa</b>':''}</span><code id="lk" title="${E(HN.quoteLink(x,v))}">${E(shortL(HN.quoteLink(x,v)))}</code><button class="btn sm" id="share">Gửi / Sao chép</button><button class="btn gh sm lkb${v.khoa?' on':''}" id="lockl" title="${v.khoa?'Mở lại để khách xem được':'Khóa để khách không mở được link này nữa'}">${v.khoa?'🔓 Mở lại link':'🔒 Khóa link'}</button></div>
- <div class="lki nb" title="Gửi cho người trong công ty. Mở link này không tính vào lượt xem của khách."><span>Link nội bộ</span><code id="lk2" title="${E(HN.quoteLink(x,v)+'--nb')}">${E(shortL(HN.quoteLink(x,v)+'--nb'))}</code><button class="btn gh sm" id="share2">Sao chép</button></div></div>${bgIssuesHTML(x,v)}
+ <div class="lki nb" title="Gửi cho người trong công ty. Phải đăng nhập quản trị mới xem được, không tính vào lượt xem của khách."><span>Link nội bộ</span><code id="lk2" title="${E(HN.nbLink(x,v))}">${E(shortL(HN.nbLink(x,v)))}</code><button class="btn gh sm" id="share2">Sao chép</button></div></div>${bgIssuesHTML(x,v)}
  <section class="qhead"><input id="v-td" class="tdI" value="${E(v.tieude||'')}" placeholder="Nhập tiêu đề báo giá" aria-label="Tiêu đề">
   <input id="k-ct" class="ctI" value="${E(x.congtrinh)}" placeholder="Nhập tên công trình" aria-label="Công trình">
   <div class="kv3"><div><small>Kính gửi</small><input id="k-ten" value="${E(HN.kinhGui(x))}" placeholder="Nhập tên khách hàng"></div>
@@ -1339,7 +1339,7 @@ function vBgTable(x,v){undoInit(x);KTF=v.dvkt==='mm'?0.001:1;
  <label><input type="checkbox" data-ft="ftFb" ${x.ftFb?'checked':''}> "Anh/chị thấy báo giá này thế nào?"</label>
  <label><input type="checkbox" data-ft="ftKy" ${x.ftKy!==false?'checked':''}> Chữ ký hai bên</label></div> <div style="margin-top:24px;display:flex;gap:8px;flex-wrap:wrap" ${can('baogia')?'':'hidden'}><button class="btn gh" id="cpq">⧉ Sao chép cho khách khác</button>${x.mau?'':'<button class="btn gh" id="svmau">☆ Lưu thành báo giá mẫu</button>'}<span style="flex:1"></span>${x.ban.length>1?`<button class="btn dn" id="delv" ${chuBG(x)?'':'hidden'}>Xóa Bản ${v.no}</button>`:''}<button class="btn dn" id="delq" ${chuBG(x)?'':'hidden'}>Xóa ${x.mau?'báo giá mẫu':'cả báo giá'}</button></div></div>`;
  bgBindHead(x,v);setTimeout(()=>lockUI(v,x),0);
- const rlink=()=>{const u=HN.quoteLink(x,v);$('lk').textContent=shortL(u);$('lk').title=u;if($('lk2')){$('lk2').textContent=shortL(u+'--nb');$('lk2').title=u+'--nb'}};
+ const rlink=()=>{const u=HN.quoteLink(x,v);$('lk').textContent=shortL(u);$('lk').title=u;if($('lk2')){const n=HN.nbLink(x,v);$('lk2').textContent=shortL(n);$('lk2').title=n}};
  const keepY=fn=>{const y=scrollY;fn();scrollTo(0,y)};
  const redraw=()=>{undoFlush();undoPush();keepY(()=>{vBgTable(x,v);fieldsUX()})};
  const totals=()=>{$('qtot').textContent=money(HN.finalTotal(v));adjUpd(v);app.querySelectorAll('.gr').forEach(r=>{const g=G.find(z=>z.id===r.dataset.g);if(g)r.querySelector('.gs').textContent=money(H.filter(h=>h.nhom===g.id).reduce((s,h)=>s+HN.lineTotal(h),0))})};

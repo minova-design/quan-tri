@@ -729,6 +729,12 @@ const HN = (() => {
   async function cloudLoad(opt = {}) {
     if (opt.khach || (opt.token && !opt.full)) return buildD(await khachRows(opt), opt);
     const c = await sb(); let rows;
+    if (opt.nb) {            // link nội bộ, xem thử: đọc thẳng báo giá bằng quyền của người đăng nhập (người ngoài bị máy chủ chặn)
+      let bq = c.from('ban_ghi').select('loai,id,stt,data').eq('loai', 'baogia');
+      bq = opt.nb.id ? bq.eq('id', opt.nb.id) : bq.contains('data', { ban: [{ token: opt.nb.token }] });
+      const [a, b] = await Promise.all([c.from('ban_ghi').select('loai,id,stt,data').eq('loai', 'caidat'), bq]);
+      return buildD((ok(a) || []).concat(ok(b) || []), { khach: true });
+    }
     if (opt.token && opt.full && ok(await c.auth.getSession()).session) opt = {};   // quản trị xem thử: đọc đủ dữ liệu
     if (opt.token) {
       const [a, b] = await Promise.all([c.from('ban_ghi').select('loai,id,stt,data').eq('loai', 'caidat'), c.rpc('xem_bao_gia', { ma: opt.token })]);
@@ -971,6 +977,12 @@ const HN = (() => {
     try { if (window.parent !== window) base = parent.location.href.split('#')[0]; } catch (e) {}
     return base.replace(/(admin|bao-gia)\.html$/, 'index.html') + '#bg/' + quotePath(q, v);
   }
+  /* Link nội bộ: nằm cùng chỗ với trang quản trị, chỉ có mã báo giá, không có mã của link khách nên người ngoài không suy ra được */
+  const nbPath = (q, v) => (slug(kinhGui(q)) || 'khach').slice(0, 24).replace(/-+$/, '') + '-' + v.no + '-' + q.id;
+  function nbLink(q, v) {
+    if (!CLOUD) return quoteLink(q, v) + '--nb';
+    return new URL('bao-gia.html?nb=' + encodeURIComponent(nbPath(q, v)), location.href).href;
+  }
   const tokenFromPath = p => { const m = String(p || '').replace(/--(thu|nb)$/, '').match(/([A-Za-z0-9]{10,})\/?$/); return m ? m[1] : ''; };
   function findByToken(d, t) {
     for (const q of d.baogia || []) for (const v of q.ban) if (v.token === t) return { q, v };
@@ -1094,5 +1106,5 @@ const HN = (() => {
     delete d.anhdb; await save(d); return d;
   }
 
-  return { sections, fixLoose, tagged, DVT, TIEUDE, token, kinhGui, quotePath, quoteLink, tokenFromPath, findByToken, defPa, lineTotal, versionTotal, adjLines, finalTotal, LOIMO, loadViews, saveViews, trackLocal, track, auth, lichSu, lamMoiBaoGia, datQuyenLuu: f => { duocLuu = f; }, cloud: CLOUD, CTY, LOAI, GD, load, save, reset, putImage, delImage, url, processImage, slug, esc, ytId, uid, exportJSON, importJSON, themDuAn, seed: () => clone(SEED) };
+  return { sections, fixLoose, tagged, DVT, TIEUDE, token, kinhGui, quotePath, quoteLink, nbPath, nbLink, tokenFromPath, findByToken, defPa, lineTotal, versionTotal, adjLines, finalTotal, LOIMO, loadViews, saveViews, trackLocal, track, auth, lichSu, lamMoiBaoGia, datQuyenLuu: f => { duocLuu = f; }, cloud: CLOUD, CTY, LOAI, GD, load, save, reset, putImage, delImage, url, processImage, slug, esc, ytId, uid, exportJSON, importJSON, themDuAn, seed: () => clone(SEED) };
 })();

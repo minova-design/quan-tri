@@ -10,8 +10,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Nội thất Minova">
-<meta property="og:title" content="Báo giá nội thất Minova"><meta property="og:description" content="Bấm để xem bảng báo giá chi tiết, hình ảnh minh họa và các phương án.">
-<meta property="og:image" content="og-minova.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="594">
+<meta property="og:title" content="Báo giá nội bộ Minova"><meta property="og:description" content="Chỉ dành cho nhân viên, cần đăng nhập quản trị.">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--navy:#C9500A;--blue:#B84A05;--bg:#F5F2EF;--line:#E9E2DD;--ink:#2A2521;--mute:#5E5954;--warnb:#FFF1DC;--warn:#8A4B00;--rmb:#FCECEC;--rm:#8A2A2A}
@@ -29,6 +28,8 @@ h1,h2,h3,p{margin:0}button{font:inherit;color:inherit}
 
 .new{background:var(--warnb);color:var(--warn);padding:12px 16px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .new a{color:#fff;background:var(--warn);padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:600}
+#nbs{background:#2A2521;color:#fff;text-align:center;font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase;padding:9px 12px;padding-top:calc(9px + env(safe-area-inset-top))}#nbs+#app .hd{padding-top:12px}.nbh{justify-content:center}.nbh .bn{flex:none}
+.nbf{max-width:400px;margin:36px auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px}.nbf h1{font-size:20px;margin-bottom:6px}.nbf p{color:var(--mute);font-size:14px;margin-bottom:16px}.nbf label{display:block;font-size:13px;margin-bottom:4px}.nbf input{width:100%;height:46px;border:1px solid #CFC6BE;border-radius:6px;padding:0 12px;font:16px inherit;font-size:16px;margin-bottom:12px}.nbf button{width:100%;min-height:46px;border:0;border-radius:6px;background:var(--navy);color:#fff;font-weight:700;cursor:pointer}.nbf button:disabled{opacity:.6}.nberr{color:#B42318;font-size:14px;min-height:24px}.nbf .nbk{margin:16px 0 0;font-size:13px}.nbk a{color:var(--blue);white-space:nowrap}@media(max-width:440px){.nbf{margin:20px 16px}}
 .thu{background:#F8F1EB;color:var(--blue);padding:8px 16px;font-size:13px;text-align:center}
 .head{background:#fff;padding:18px 16px 16px;border-bottom:1px solid var(--line);margin-bottom:12px}
 .tt{font-size:12px;font-weight:600;color:var(--blue);text-transform:uppercase;letter-spacing:.3px}
@@ -172,7 +173,7 @@ h1,h2,h3,p{margin:0}button{font:inherit;color:inherit}
 <div class="im"><img id="alI" alt=""><button class="nv p" id="alP" aria-label="Ảnh trước">‹</button><button class="nv n" id="alNx" aria-label="Ảnh sau">›</button></div></div>
 
 <script src="config.js?v=774962032"></script>
-<script src="data.js?v=555071355"></script>
+<script src="data.js?v=886679860"></script>
 <script src="bao-gia-tracker.js?v=2442917437"></script>
 <script>
 (async function(){
@@ -184,16 +185,36 @@ const unitFull=u=>HN.DVT[u]||u||'';
 const PHONE_IC='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" fill="none" stroke="#2A2522" stroke-width="2" stroke-linejoin="round"/></svg>';
 const SW_IC='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3" fill="none" stroke="#B84A05" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
+const LOGO_M='<svg class="lgm" viewBox="10 5 152 151" fill="#fff" fill-rule="evenodd" role="img" aria-label="Logo Minova"><path d="M161.2,5.5 160.4,5.0 132.4,5.1 93.6,47.2 95.1,49.6 111.5,68.6 112.8,69.4 134.2,46.4 134.9,46.6 135.4,115.2 134.9,115.8 133.4,114.8 40.2,6.0 39.2,5.4 10.4,5.5 10.0,6.6 10.0,154.2 10.4,155.2 39.9,155.5 77.5,114.5 59.9,94.8 58.2,93.8 37.4,115.8 36.2,115.4 36.5,46.0 37.4,45.6 131.4,155.1 132.9,155.8 160.9,155.8 161.2,155.4Z"/></svg>';
 /* ---------- tìm báo giá theo link ---------- */
 const QBG=new URLSearchParams(location.search).get('bg');let raw=decodeURIComponent(location.hash.slice(1)||'')||QBG||'';
-const internal=/--nb$/.test(raw),preview=internal||/--thu$|[?&]thu\b/.test(raw),SUF=internal?'--nb':preview?'--thu':'';raw=raw.replace(/[?&].*$/,'').replace(/--(thu|nb)$/,'').replace(/^(bao-gia|bg)[\/-]/,'');
-if(!raw){const m=location.pathname.match(/\/(?:bao-gia|bg)\/([^/?#]+)/);if(m)raw=m[1]}
-const BGP=/\/(bg|bao-gia)\//.test(location.pathname)?'/bg/':QBG?'?bg=':'#bg/';const tok=HN.tokenFromPath(raw),D=await HN.load(tok?{token:tok,full:/--(thu|nb)$/.test(raw)}:{}),S=D.settings,found=tok&&HN.findByToken(D,tok);
-if(!found){app.innerHTML=`<div class="nf"><img src="logo.png" alt="" style="height:64px"><h1>Không tìm thấy báo giá</h1><p style="color:var(--mute)">Link có thể bị gõ sai hoặc báo giá đã bị xóa. Anh/chị liên hệ ${E(S.phone)} để được gửi lại.</p></div>`;return}
-const {q,v}=found;
+const NBQ=new URLSearchParams(location.search).get('nb'),internal=NBQ!=null||/--nb$/.test(raw);
+let preview=internal||/--thu$|[?&]thu\b/.test(raw);raw=raw.replace(/[?&].*$/,'').replace(/--(thu|nb)$/,'').replace(/^(bao-gia|bg)[\/-]/,'');
+if(!raw&&!internal){const m=location.pathname.match(/\/(?:bao-gia|bg)\/([^/?#]+)/);if(m)raw=m[1]}
+const BGP=/\/(bg|bao-gia)\//.test(location.pathname)?'/bg/':QBG?'?bg=':'#bg/',nbM=(NBQ||'').match(/^(?:.*-)?(\d+)-([^-]+)$/);
+if(internal){const d=document.createElement('div');d.id='nbs';d.textContent='Link báo giá nội bộ';app.before(d);document.title='Báo giá nội bộ – Nội thất Minova'}
+/* Link nội bộ: phải đăng nhập tài khoản quản trị. Quyền xem do máy chủ kiểm tra, không chỉ ẩn trên màn hình */
+const daDangNhap=async()=>{try{return !!(await HN.auth.session())&&!!(await HN.auth.allowed())}catch(e){return false}};
+if(internal&&HN.cloud&&!await daDangNhap())await new Promise(xong=>{
+ const c=window.HN_CONFIG||{};
+ app.innerHTML=`<div class="hd nbh">${LOGO_M}<div class="bn"><b>NỘI THẤT MINOVA</b><small>Thiết kế – thi công nội thất</small></div></div>
+ <form class="nbf"><h1>Báo giá nội bộ</h1><p>Chỉ nhân viên Minova xem được. Đăng nhập bằng tài khoản quản trị để mở báo giá này.</p>
+ <label for="nbe">Email</label><input id="nbe" type="email" autocomplete="username" required><label for="nbp">Mật khẩu</label><input id="nbp" type="password" autocomplete="current-password" required>
+ <div class="nberr" id="nbr" role="alert"></div><button>Đăng nhập</button><p class="nbk" id="nbk"></p></form>`;
+ HN.load({khach:true,token:'0'}).then(d=>{const t=d.settings.phone;if(t&&$('nbk'))$('nbk').innerHTML=`Khách hàng cần xem báo giá, vui lòng gọi <a href="tel:${E(t)}">${E(t)}</a>.`}).catch(()=>{});
+ const f=app.querySelector('.nbf'),b=f.querySelector('button');
+ f.onsubmit=async e=>{e.preventDefault();b.disabled=true;$('nbr').textContent='Đang đăng nhập…';
+  try{if(await HN.auth.signIn($('nbe').value.trim(),$('nbp').value)){app.innerHTML='<div class="nf">Đang tải báo giá…</div>';return xong()}
+   await HN.auth.signOut();$('nbr').textContent='Tài khoản này chưa được cấp quyền xem báo giá nội bộ'}
+  catch(x){$('nbr').textContent=/invalid/i.test(x.message||'')?'Sai email hoặc mật khẩu':'Không đăng nhập được: '+(x.message||'lỗi mạng')}b.disabled=false}});
+else if(preview&&!internal&&HN.cloud&&!await daDangNhap())preview=false;   // đuôi xem thử mà chưa đăng nhập thì là khách, vẫn đếm
+const tim=HN.tokenFromPath(raw),D=await HN.load(preview&&HN.cloud?{nb:nbM?{id:nbM[2]}:{token:tim}}:tim?{token:tim}:{}),S=D.settings;
+const found=NBQ!=null?(()=>{const q=nbM&&(D.baogia||[]).find(z=>z.id===nbM[2]),v=q&&(q.ban.find(z=>z.no===+nbM[1])||q.ban[q.ban.length-1]);return v?{q,v}:null})():tim&&HN.findByToken(D,tim);
+if(!found){app.innerHTML=`<div class="nf"><img src="logo.png" alt="" style="height:64px"><h1>Không tìm thấy báo giá</h1><p style="color:var(--mute)">Link có thể bị gõ sai hoặc báo giá đã bị xóa. ${internal?'Mở trang quản trị để lấy lại link.':`Anh/chị liên hệ ${E(S.phone)} để được gửi lại.`}</p></div>`;return}
+const {q,v}=found,tok=v.token,linkBan=b=>internal&&HN.cloud?'?nb='+encodeURIComponent(HN.nbPath(q,b)):BGP+HN.quotePath(q,b)+(internal?'--nb':preview?'--thu':'');
 if(v.khoa&&!preview){document.title='Báo giá – Nội thất Minova';app.innerHTML=`<div class="nf"><img src="logo.png" alt="" style="height:64px"><h1>Báo giá này đã ngừng chia sẻ</h1><p style="color:var(--mute)">Anh/chị vui lòng liên hệ Nội thất Minova <a href="tel:${E(S.phone)}">${E(S.phone)}</a> để được gửi báo giá mới.</p></div>`;return}
 const H=v.hm,G=v.nhom||[],newer=v.moi&&q.ban.find(x=>x.id===v.moi),KG=HN.kinhGui(q);
-document.title=(v.tieude||'Báo giá')+' – '+KG+' – Nội thất Minova';
+document.title=(internal?'[Nội bộ] ':'')+(v.tieude||'Báo giá')+' – '+KG+' – Nội thất Minova';
 /* chữ chìm: tên khách + ngày gửi */
 $('wm').innerHTML=Array.from({length:40},(_,i)=>`<img src="logo.png" alt="" style="left:${(i%5)*24-8+(Math.floor(i/5)%2?12:0)}%;top:${Math.floor(i/5)*13}%">`).join('');
 
@@ -262,11 +283,10 @@ function totalHTML(T,wide){
  const ch=T.cur!==T.base,df=T.cur-T.base,n=H.filter(h=>!st.rm[h.id]).length;
  return `<section class="tot${wide?' totw':''}" data-sec="total">${adjBox(T)}<div class="r1"><span style="font-size:12px">${n} hạng mục</span><span>${ch?'Tổng anh/chị tự tính':'Tổng cộng báo giá'}</span></div><div class="big">${money(T.cur)}</div><div class="vat">Chưa bao gồm VAT</div>
  ${ch?`<div class="ch"><div style="color:#FFF3EA">Báo giá gốc: ${money(T.base)}</div><div style="font-weight:600">${df<0?'Giảm ':'Tăng '}${money(Math.abs(df))} so với báo giá gốc</div><button type="button" class="btn" data-a="reset">Về lại báo giá gốc</button></div>`:''}</section>`}
-const LOGO_M='<svg class="lgm" viewBox="10 5 152 151" fill="#fff" fill-rule="evenodd" role="img" aria-label="Logo Minova"><path d="M161.2,5.5 160.4,5.0 132.4,5.1 93.6,47.2 95.1,49.6 111.5,68.6 112.8,69.4 134.2,46.4 134.9,46.6 135.4,115.2 134.9,115.8 133.4,114.8 40.2,6.0 39.2,5.4 10.4,5.5 10.0,6.6 10.0,154.2 10.4,155.2 39.9,155.5 77.5,114.5 59.9,94.8 58.2,93.8 37.4,115.8 36.2,115.4 36.5,46.0 37.4,45.6 131.4,155.1 132.9,155.8 160.9,155.8 161.2,155.4Z"/></svg>';
 const headInfo=()=>`<div class="tt">${E(v.tieude||'Bảng báo giá')}</div><h2>${E(q.congtrinh||'')}</h2>`;
 const intro=E(v.loimo!=null?v.loimo.trim():HN.LOIMO).replace(/\n/g,'<br>');
 const fmtC=d=>{const x=new Date(d+'T00:00');return x.getDate()+'/'+(x.getMonth()+1)+'/'+x.getFullYear()};
-const banners=()=>(LOCK?`<div class="chot">✓ Báo giá này đã được chốt ngày ${fmtC(v.chot)}</div>`:chotV&&chotV!==v?`<div class="new"><span>Bản ${chotV.no} đã được chốt.</span><a href="${BGP}${E(HN.quotePath(q,chotV))}${SUF}" data-a="newer">Xem bản đã chốt</a></div>`:'')+(v.khoa?'<div class="new"><span>Link khách của bản này đang bị khóa: khách mở sẽ thấy "Báo giá đã ngừng chia sẻ".</span></div>':'')+(preview?`<div class="thu">${internal?'Link nội bộ: không tính vào lượt xem của khách':'Xem thử từ trang quản trị: không ghi lượt xem'}</div>`:'')+(newer&&!chotV?`<div class="new"><span>Đã có báo giá cập nhật (Bản ${newer.no}).</span><a href="${BGP}${E(HN.quotePath(q,newer))}${SUF}" data-a="newer">Xem bản mới</a></div>`:'');
+const banners=()=>(LOCK?`<div class="chot">✓ Báo giá này đã được chốt ngày ${fmtC(v.chot)}</div>`:chotV&&chotV!==v?`<div class="new"><span>Bản ${chotV.no} đã được chốt.</span><a href="${E(linkBan(chotV))}" data-a="newer">Xem bản đã chốt</a></div>`:'')+(v.khoa?'<div class="new"><span>Link khách của bản này đang bị khóa: khách mở sẽ thấy "Báo giá đã ngừng chia sẻ".</span></div>':'')+(preview&&!internal?'<div class="thu">Xem thử từ trang quản trị: không ghi lượt xem</div>':'')+(newer&&!chotV?`<div class="new"><span>Đã có báo giá cập nhật (Bản ${newer.no}).</span><a href="${E(linkBan(newer))}" data-a="newer">Xem bản mới</a></div>`:'');
 const foot=()=>`<footer class="foot"><b>${HN.CTY.ten}</b><br>${E(S.diachi)}<br>${E(String(S.phone).replace(/(\d{4})(\d{3})(\d+)/,'$1 $2 $3'))}${S.email?' · '+E(S.email):''}<br>MST ${HN.CTY.mst}</footer>`;
 const grpRow=(g,T,wide)=>{const n=H.filter(h=>SK[h.id]===g.id).length;
  return wide?`<tr class="gr" data-g="${g.id}"><td colspan="8"><div class="grw2"><b>${E(g.ten)}</b><small>${n} hạng mục</small><span class="gm">${money(T.sub[g.id]||0)}</span></div></td></tr>`
