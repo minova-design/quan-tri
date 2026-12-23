@@ -42,7 +42,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:12px
 .tabs svg{stroke:var(--mute)}
 @media(min-width:900px){body{padding-bottom:0}.tabs{position:sticky;top:56px;bottom:auto;grid-template-columns:repeat(4,150px);justify-content:center;border-top:0;border-bottom:1px solid var(--line)}.tabs button{flex-direction:row;min-height:48px;font-size:14px;gap:8px}}
 </style>
-<header class="hd"><div class="wrap"><img src="logo-white.png" alt=""><b>Quản trị</b><span class="sp"></span><select id="asSel" class="assel" hidden aria-label="Xem với quyền"></select><button class="hb" id="btnWeb">Xem web</button></div></header>
+<header class="hd"><div class="wrap"><img src="logo-white.png" alt=""><b>Quản trị</b><span class="sp"></span><select id="asSel" class="assel" hidden aria-label="Xem với quyền"></select><button class="hb" id="btnWeb">Xem web</button><button class="hb" id="btnOut" hidden>Đăng xuất</button></div></header>
 <nav class="tabs" id="tabs" hidden>
 <button data-t="bg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>Báo giá</button>
 <button data-t="ct"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/></svg>Dự án</button>
@@ -405,7 +405,8 @@ div.ghost.ghm{border:0!important;background:transparent!important;padding:0!impo
 .nv{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px}.nv1{display:flex;gap:6px}.nv1 input{flex:1;min-width:0}
 .nvq{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:8px}.nvq label{display:flex;gap:6px;align-items:flex-start;font-size:13px;font-weight:500;margin:0}.nvq input{width:16px;height:16px;flex:none;margin-top:2px}
 @media(max-width:600px){.nvq{grid-template-columns:1fr}.nv1{flex-wrap:wrap}.nv1 input{flex:1 1 140px}}
-#tabs button[hidden]{display:none}
+#tabs button[hidden]{display:none}#tabs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}@media(min-width:900px){#tabs{grid-auto-columns:150px}.page.wide>.ttl:first-child{margin-top:16px}}
+.hb[hidden]{display:none}.hd img{flex:none}.hd b,.hd .hb{white-space:nowrap;flex:none}.assel{min-width:0}@media(max-width:600px){.hd .hb{padding:0 10px}.hd .wrap{gap:8px}.hd:has(.assel:not([hidden])) .assel{max-width:96px}}@media(max-width:374px){.hd b{display:none}}
 .pi .tgl{position:absolute;left:4px;right:4px;top:4px;background:#B84A05e6;color:#fff;font-size:10.5px;font-weight:600;padding:2px 6px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
 .pi .cv+.tgl{top:24px}
 .tgpop{position:absolute;z-index:70;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px #392A1E2e;padding:10px 12px;max-height:60vh;overflow:auto}
@@ -430,7 +431,7 @@ div.ghost.ghm{border:0!important;background:transparent!important;padding:0!impo
 #dlg.wide2 .bx{max-width:560px;width:calc(100% - 24px)}.pkn{max-height:62vh;overflow:auto;text-align:left;color:var(--ink)}.pkn b{color:var(--ink)}.pkn h3{font-size:13px;margin:14px 0 6px;color:var(--mute);text-transform:uppercase;letter-spacing:.3px}
 .pk0,.pk1{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:6px;cursor:pointer}.pk0{border-color:var(--navy)}.pk0:hover,.pk1:hover{background:#FCF9F6;border-color:var(--navy)}.pk0 b,.pk1 b{display:block;font-size:14px}.pk0 small,.pk1 small{color:var(--mute);font-size:12.5px}.pkn input{width:100%;margin-bottom:6px}
 
-.bqt th.n,.bqt td.n{width:52px;text-align:center;color:var(--mute)}.bqt td.g,.bqt th.g{width:28px;text-align:center;color:var(--navy);font-size:18px;opacity:0;padding-left:0;padding-right:8px}
+.bqt th.n,.bqt td.n{width:52px;text-align:center;color:var(--mute)}.bqt td.g,.bqt th.g{width:28px;text-align:center;color:var(--navy);font-size:18px;opacity:0;padding-left:0;padding-right:8px}.bqt th.g{opacity:1}
 .bqt tr[data-q]{transition:background .12s}.bqt tr[data-q]:hover td,.bqt tr[data-q]:focus-visible td{background:#F8EFE8!important}
 .bqt tr[data-q]:hover td.n,.bqt tr[data-q]:focus-visible td.n{box-shadow:inset 4px 0 0 var(--navy);color:var(--navy);font-weight:800}.bqt tr[data-q]:hover td.g,.bqt tr[data-q]:focus-visible td.g{opacity:1}
 .bqt tr[data-q]:focus-visible{outline:none}
@@ -449,7 +450,7 @@ div.ghost.ghm{border:0!important;background:transparent!important;padding:0!impo
 <div id="toast"></div>
 
 <script src="config.js?v=774962032"></script>
-<script src="data.js?v=1133539508"></script>
+<script src="data.js?v=2896033606"></script>
 
 <script>
 {
@@ -583,8 +584,18 @@ const addBtns=(id,vid)=>`<div class="add"><label>📷 Chụp ảnh<input type="f
 
 /* ---------- ĐĂNG NHẬP (bản thử) ---------- */
 function pin(){try{return localStorage.getItem('hn_pin')||'1234'}catch(e){return'1234'}}
+/* Đăng xuất: lưu nốt phần đang sửa rồi mới thoát */
+async function dangXuat(){const b=$('btnOut');
+ if(MM.on||!navigator.onLine&&HN.cloud){toast('Đang mất mạng nên chưa đăng xuất được. Có mạng rồi bấm lại, phần đang sửa sẽ được lưu.',4500);return}
+ b.disabled=true;
+ try{
+  if(saveCho){clearTimeout(saveT);if(await HN.save(D))saveCho=false;else if(MM.on||!await ask('Đăng xuất mà chưa lưu được?','Phần vừa sửa chưa lưu được. Đăng xuất bây giờ thì phần đó sẽ mất.',[{t:'Ở lại',cls:'gh',v:0},{t:'Vẫn đăng xuất',cls:'dn',v:1}]))return}
+  if(HN.cloud){await HN.auth.signOut();location.replace(location.pathname);return}   // tải lại trang để không còn dữ liệu trên màn hình
+  try{sessionStorage.removeItem('hn_in');sessionStorage.removeItem('hn_as')}catch(e){}
+  $('asSel').hidden=true;vLogin()}
+ catch(e){toast('Chưa đăng xuất được, thử lại',3500)}finally{b.disabled=false}}
 function vLogin(msg){
- $('tabs').hidden=true;
+ $('tabs').hidden=true;$('btnOut').hidden=true;
  if(HN.cloud){
   app.innerHTML=`<div class="login"><img src="logo.png" alt="Logo"><h1>Đăng nhập quản trị</h1>
   <label for="lem" class="sr">Email</label><input id="lem" type="email" autocomplete="username" placeholder="Nhập email đăng nhập">
@@ -832,7 +843,7 @@ function vCaiDat(){
  if($('np'))$('np').oninput=()=>$('pe').textContent='';
  if($('rst'))$('rst').onclick=async()=>{if(!await ask('Đặt lại dữ liệu mẫu?','Toàn bộ công trình, mẫu mã và ảnh anh đã đăng trên máy này sẽ bị xóa.',[{t:'Hủy',cls:'gh',v:0},{t:'Xóa và đặt lại',cls:'dn',v:1}]))return;
   await HN.reset();D=await HN.load();toast('Đã đặt lại dữ liệu mẫu');vCaiDat()};
- $('out').onclick=async()=>{try{sessionStorage.removeItem('hn_in')}catch(e){}if(HN.cloud)await HN.auth.signOut();vLogin()};
+ $('out').onclick=dangXuat;
  bindNv();
  $('s-wk').onchange=e=>{let u=e.target.value.trim();if(u&&!/^https?:\/\//.test(u))u='https://'+u;u=u.replace(/\/+$/,'');e.target.value=u;S.webkhach=u;window.HN_CONFIG.publicUrl=u;persist();toast(u?'Đã lưu địa chỉ web':'Đã xóa địa chỉ web')};
  const ntSet=v=>{v=String(v||'').trim().toLowerCase().replace(/[^a-z0-9_-]/g,'');$('s-nt').value=v;S.ntfy_topic=v;persist()};
@@ -1649,7 +1660,7 @@ function route(){
  bgXem='';vBgList();if(HN.cloud)HN.lamMoiBaoGia(D,'',dangSua).then(d=>{if(d&&view==='bg'&&!/^#bgr?-/.test(location.hash))vBgList()});
 }
 async function start(){if(HN.cloud)MYEMAIL=await HN.auth.email();D=await HN.load();MM.t=Date.now();if(!navigator.onLine)mmHien();Object.assign(LOAI,D.settings.loaiThem||{});if(!(window.HN_CONFIG||{}).publicUrl&&D.settings.webkhach)window.HN_CONFIG.publicUrl=D.settings.webkhach;
- if(HN.cloud&&!ME()){const qt=location.origin+location.pathname;if(D.settings.ntfy_click!==qt){D.settings.ntfy_click=qt;HN.save(D)}HN.auth.donAnh()}$('tabs').hidden=false;
+ if(HN.cloud&&!ME()){const qt=location.origin+location.pathname;if(D.settings.ntfy_click!==qt){D.settings.ntfy_click=qt;HN.save(D)}HN.auth.donAnh()}$('tabs').hidden=false;$('btnOut').hidden=false;
  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{const t=TABH[b.dataset.t];if(location.hash==='#'+t||(t==='bg'&&!location.hash))route();else location.hash=t});
  $('asSel').onchange=e=>{try{sessionStorage.setItem('hn_as',e.target.value)}catch(err){}toast(e.target.value?'Đang xem với quyền của '+tenNV(e.target.value):'Đang dùng quyền quản trị viên');route()};
  addEventListener('hashchange',route);matchMedia('(min-width:900px)').addEventListener('change',()=>{if(/^#bg-/.test(location.hash))route()});route()}
@@ -1670,7 +1681,7 @@ const isFile=e=>[...(e.dataTransfer?.types||[])].includes('Files');
 document.addEventListener('dragover',e=>{if(!isFile(e))return;const z=zoneOf(e.target);if(z&&drop[z.dataset.drop]){e.preventDefault();app.querySelectorAll('.dz').forEach(x=>x!==z&&x.classList.remove('dz'));z.classList.add('dz')}});
 document.addEventListener('dragleave',e=>{const z=zoneOf(e.target);if(z&&!z.contains(e.relatedTarget))z.classList.remove('dz')});
 document.addEventListener('drop',e=>{if(!isFile(e))return;const z=zoneOf(e.target);if(!z||!drop[z.dataset.drop])return;e.preventDefault();z.classList.remove('dz');lastK=z.dataset.drop;drop[lastK](e.dataTransfer.files)});
-$('btnWeb').onclick=()=>openWeb('');
+$('btnWeb').onclick=()=>openWeb('');$('btnOut').onclick=dangXuat;
 window.HNdbg={get D(){return D},ME:()=>ME()};
 /* Có bản mới trên Netlify: so mã phiên bản (version.txt do dong-goi.sh tạo) mỗi khi quay lại tab hoặc 5 phút một lần */
 (()=>{let cur=null,shown=false;const get=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>t&&t.trim()).catch(()=>null);

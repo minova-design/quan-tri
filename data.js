@@ -895,7 +895,7 @@ const HN = (() => {
     async session() { if (!CLOUD) return null; const c = await sb(); return ok(await c.auth.getSession()).session; },
     async signIn(email, password) { const c = await sb(); ok(await c.auth.signInWithPassword({ email, password })); return daVao(ok(await c.rpc('nhan_quyen_chu'))); },
     async allowed() { const c = await sb(); return daVao(ok(await c.rpc('nhan_quyen_chu'))); },
-    async signOut() { const c = await sb(); await c.auth.signOut(); },
+    async signOut() { const c = await sb(); const r = await c.auth.signOut({ scope: 'local' }); if (r && r.error) throw r.error; },   // chỉ thoát máy này, máy khác vẫn dùng
     async daXem(t) { const c = await sb(); return !!ok(await c.rpc('khach_da_xem', { ma: t })); },   // khách đã từng mở bản này chưa
     donAnh, giuAnh,
     async xinQuyen(id) { if (!CLOUD) return; const c = await sb(); ok(await c.rpc('xin_quyen_sua', { bg: id })); },
