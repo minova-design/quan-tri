@@ -173,7 +173,7 @@ h1,h2,h3,p{margin:0}button{font:inherit;color:inherit}
 <div class="im"><img id="alI" alt=""><button class="nv p" id="alP" aria-label="Ảnh trước">‹</button><button class="nv n" id="alNx" aria-label="Ảnh sau">›</button></div></div>
 
 <script src="config.js?v=774962032"></script>
-<script src="data.js?v=886679860"></script>
+<script src="data.js?v=115280753"></script>
 <script src="bao-gia-tracker.js?v=2442917437"></script>
 <script>
 (async function(){
@@ -211,16 +211,16 @@ else if(preview&&!internal&&HN.cloud&&!await daDangNhap())preview=false;   // đ
 const tim=HN.tokenFromPath(raw),D=await HN.load(preview&&HN.cloud?{nb:nbM?{id:nbM[2]}:{token:tim}}:tim?{token:tim}:{}),S=D.settings;
 const found=NBQ!=null?(()=>{const q=nbM&&(D.baogia||[]).find(z=>z.id===nbM[2]),v=q&&(q.ban.find(z=>z.no===+nbM[1])||q.ban[q.ban.length-1]);return v?{q,v}:null})():tim&&HN.findByToken(D,tim);
 if(!found){app.innerHTML=`<div class="nf"><img src="logo.png" alt="" style="height:64px"><h1>Không tìm thấy báo giá</h1><p style="color:var(--mute)">Link có thể bị gõ sai hoặc báo giá đã bị xóa. ${internal?'Mở trang quản trị để lấy lại link.':`Anh/chị liên hệ ${E(S.phone)} để được gửi lại.`}</p></div>`;return}
-const {q,v}=found,tok=v.token,linkBan=b=>internal&&HN.cloud?'?nb='+encodeURIComponent(HN.nbPath(q,b)):BGP+HN.quotePath(q,b)+(internal?'--nb':preview?'--thu':'');
-if(v.khoa&&!preview){document.title='Báo giá – Nội thất Minova';app.innerHTML=`<div class="nf"><img src="logo.png" alt="" style="height:64px"><h1>Báo giá này đã ngừng chia sẻ</h1><p style="color:var(--mute)">Anh/chị vui lòng liên hệ Nội thất Minova <a href="tel:${E(S.phone)}">${E(S.phone)}</a> để được gửi báo giá mới.</p></div>`;return}
-const H=v.hm,G=v.nhom||[],newer=v.moi&&q.ban.find(x=>x.id===v.moi),KG=HN.kinhGui(q);
+const v=found.v,q=HN.nhuKhach(found.q,v),tok=v.token;
+if((v.khoa||v.thuhoi)&&!preview){document.title='Báo giá – Nội thất Minova';app.innerHTML=`<div class="nf"><img src="logo.png" alt="" style="height:64px"><h1>Báo giá này đã ngừng chia sẻ</h1><p style="color:var(--mute)">Anh/chị vui lòng liên hệ Nội thất Minova <a href="tel:${E(S.phone)}">${E(S.phone)}</a> để được gửi báo giá mới.</p></div>`;return}
+const H=v.hm,G=v.nhom||[],KG=HN.kinhGui(q);
 document.title=(internal?'[Nội bộ] ':'')+(v.tieude||'Báo giá')+' – '+KG+' – Nội thất Minova';
 /* chữ chìm: tên khách + ngày gửi */
 $('wm').innerHTML=Array.from({length:40},(_,i)=>`<img src="logo.png" alt="" style="left:${(i%5)*24-8+(Math.floor(i/5)%2?12:0)}%;top:${Math.floor(i/5)*13}%">`).join('');
 
 /* ---------- lựa chọn của khách (giữ khi mở lại trên cùng máy) ---------- */
 const CK='bg_choice_'+tok;let st={sel:{},rm:{},fb:''};try{st=Object.assign(st,JSON.parse(localStorage.getItem(CK)||'{}'))}catch(e){}st.rm={};
-const LOCK=!!v.chot,chotV=q.ban.find(b=>b.chot);if(LOCK)st.sel={};
+const LOCK=!!v.chot;if(LOCK)st.sel={};
 const ui={open:{},exp:{}};
 const saveSt=()=>{try{localStorage.setItem(CK,JSON.stringify({sel:st.sel,fb:st.fb}))}catch(e){}};
 const paOf=h=>h.pa.find(p=>p.id===st.sel[h.id])||HN.defPa(h);
@@ -286,7 +286,7 @@ function totalHTML(T,wide){
 const headInfo=()=>`<div class="tt">${E(v.tieude||'Bảng báo giá')}</div><h2>${E(q.congtrinh||'')}</h2>`;
 const intro=E(v.loimo!=null?v.loimo.trim():HN.LOIMO).replace(/\n/g,'<br>');
 const fmtC=d=>{const x=new Date(d+'T00:00');return x.getDate()+'/'+(x.getMonth()+1)+'/'+x.getFullYear()};
-const banners=()=>(LOCK?`<div class="chot">✓ Báo giá này đã được chốt ngày ${fmtC(v.chot)}</div>`:chotV&&chotV!==v?`<div class="new"><span>Bản ${chotV.no} đã được chốt.</span><a href="${E(linkBan(chotV))}" data-a="newer">Xem bản đã chốt</a></div>`:'')+(v.khoa?'<div class="new"><span>Link khách của bản này đang bị khóa: khách mở sẽ thấy "Báo giá đã ngừng chia sẻ".</span></div>':'')+(preview&&!internal?'<div class="thu">Xem thử từ trang quản trị: không ghi lượt xem</div>':'')+(newer&&!chotV?`<div class="new"><span>Đã có báo giá cập nhật (Bản ${newer.no}).</span><a href="${E(linkBan(newer))}" data-a="newer">Xem bản mới</a></div>`:'');
+const banners=()=>(LOCK?`<div class="chot">✓ Báo giá này đã được chốt ngày ${fmtC(v.chot)}</div>`:'')+(v.khoa?'<div class="new"><span>Link khách của bản này đang bị khóa: khách mở sẽ thấy "Báo giá đã ngừng chia sẻ".</span></div>':'')+(preview&&!internal?'<div class="thu">Xem thử từ trang quản trị: không ghi lượt xem</div>':'');
 const foot=()=>`<footer class="foot"><b>${HN.CTY.ten}</b><br>${E(S.diachi)}<br>${E(String(S.phone).replace(/(\d{4})(\d{3})(\d+)/,'$1 $2 $3'))}${S.email?' · '+E(S.email):''}<br>MST ${HN.CTY.mst}</footer>`;
 const grpRow=(g,T,wide)=>{const n=H.filter(h=>SK[h.id]===g.id).length;
  return wide?`<tr class="gr" data-g="${g.id}"><td colspan="8"><div class="grw2"><b>${E(g.ten)}</b><small>${n} hạng mục</small><span class="gm">${money(T.sub[g.id]||0)}</span></div></td></tr>`
@@ -338,7 +338,7 @@ app.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b)return;
  const a=b.dataset.a,h=b.dataset.h?hById(b.dataset.h):null,sec=h?'i'+h.id:null;
  if(a==='call'){ev('call','Bấm nút gọi điện');return}
- if(a==='newer')return;
+
  if(a==='photo'){openAl(h.anh,h.ten,sec);ev('photo','Mở ảnh minh họa · '+h.ten,sec);return}
  if(a==='draw'){const g=G.find(x=>x.id===b.dataset.g);openAl([g.banve],'Bản vẽ · '+g.ten,null);ev('photo','Mở bản vẽ · '+g.ten);return}
  if(a==='exp'){ui.exp[h.id]=!ui.exp[h.id];ev('spec',(ui.exp[h.id]?'Xem thêm quy cách · ':'Thu gọn quy cách · ')+h.ten,sec)}

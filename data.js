@@ -886,6 +886,7 @@ const HN = (() => {
     async signIn(email, password) { const c = await sb(); ok(await c.auth.signInWithPassword({ email, password })); return daVao(ok(await c.rpc('nhan_quyen_chu'))); },
     async allowed() { const c = await sb(); return daVao(ok(await c.rpc('nhan_quyen_chu'))); },
     async signOut() { const c = await sb(); await c.auth.signOut(); },
+    async daXem(t) { const c = await sb(); return !!ok(await c.rpc('khach_da_xem', { ma: t })); },   // khách đã từng mở bản này chưa
     donAnh, giuAnh,
     async xinQuyen(id) { if (!CLOUD) return; const c = await sb(); ok(await c.rpc('xin_quyen_sua', { bg: id })); },
     async thuNtfy() {                           // gửi thử qua máy chủ Supabase, trả mã kết quả (200 = được) hoặc null nếu chưa rõ
@@ -984,6 +985,10 @@ const HN = (() => {
     return new URL('bao-gia.html?nb=' + encodeURIComponent(nbPath(q, v)), location.href).href;
   }
   const tokenFromPath = p => { const m = String(p || '').replace(/--(thu|nb)$/, '').match(/([A-Za-z0-9]{10,})\/?$/); return m ? m[1] : ''; };
+  /* Gửi là khóa: v.gui = {luc, ten, chung, mo?}. chung = tên khách, địa chỉ, công trình lúc gửi, để sửa ở bản sau không làm đổi bản đã gửi */
+  const chungBG = q => clone({ khach: q.khach || {}, diachi: q.diachi || '', congtrinh: q.congtrinh || '', ftDk: !!q.ftDk, ftFb: !!q.ftFb, ftKy: q.ftKy !== false });
+  const khoaGui = v => !!(v.gui && !v.gui.mo);
+  const nhuKhach = (q, v) => khoaGui(v) && v.gui.chung ? Object.assign({}, q, v.gui.chung) : q;
   function findByToken(d, t) {
     for (const q of d.baogia || []) for (const v of q.ban) if (v.token === t) return { q, v };
     return null;
@@ -1106,5 +1111,5 @@ const HN = (() => {
     delete d.anhdb; await save(d); return d;
   }
 
-  return { sections, fixLoose, tagged, DVT, TIEUDE, token, kinhGui, quotePath, quoteLink, nbPath, nbLink, tokenFromPath, findByToken, defPa, lineTotal, versionTotal, adjLines, finalTotal, LOIMO, loadViews, saveViews, trackLocal, track, auth, lichSu, lamMoiBaoGia, datQuyenLuu: f => { duocLuu = f; }, cloud: CLOUD, CTY, LOAI, GD, load, save, reset, putImage, delImage, url, processImage, slug, esc, ytId, uid, exportJSON, importJSON, themDuAn, seed: () => clone(SEED) };
+  return { sections, fixLoose, tagged, DVT, TIEUDE, token, kinhGui, quotePath, quoteLink, nbPath, nbLink, chungBG, khoaGui, nhuKhach, tokenFromPath, findByToken, defPa, lineTotal, versionTotal, adjLines, finalTotal, LOIMO, loadViews, saveViews, trackLocal, track, auth, lichSu, lamMoiBaoGia, datQuyenLuu: f => { duocLuu = f; }, cloud: CLOUD, CTY, LOAI, GD, load, save, reset, putImage, delImage, url, processImage, slug, esc, ytId, uid, exportJSON, importJSON, themDuAn, seed: () => clone(SEED) };
 })();
