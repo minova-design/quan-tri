@@ -931,6 +931,7 @@ const HN = (() => {
     (d.mau.hangmuc || []).forEach(h => (h.anh || []).forEach(a => refs.add(a)));
     (d.baogia || []).forEach(q => q.ban.forEach(v => { v.hm.forEach(h => (h.anh || []).forEach(a => refs.add(a))); (v.nhom || []).forEach(g => g.banve && refs.add(g.banve)); }));
     if (d.settings.anhbia) refs.add(d.settings.anhbia);
+    if (d.settings.anhtoi) refs.add(d.settings.anhtoi);
     for (const r of refs) {
       if (!r.startsWith('db:') || urls.has(r)) continue;
       let b = mem.img.get(r);
